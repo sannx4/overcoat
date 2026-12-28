@@ -1,11 +1,19 @@
 extends Node
 const Recorder = preload("res://scripts/PointerRecorder.gd")
+const Machine = preload("res://scripts/GestureMachine.gd")
 var recorder := Recorder.new()
+var machine := Machine.new()
+@export var dead_zone := 24.0
+@export var hold_ms := 200
+@export var stationary_slop := 4.0
+@onready var camera_rig: Node3D = get_node("../Player/CameraRig")
 signal recorded(sample: Dictionary)
 
 func _ready() -> void:
 	Bootstrap.cancel_requested.connect(cancel_active)
-	Bootstrap.reset_requested.connect(cancel_active)
+	Bootstrap.reset_requested.connect(reset_input)
+	machine.configure(dead_zone, hold_ms, stationary_slop)
+	machine.action_emitted.connect(_on_action)
 
 func _input(event: InputEvent) -> void:
 	var now := Time.get_ticks_msec()
@@ -31,7 +39,25 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _publish() -> void:
-	recorded.emit(recorder.samples.back())
+	var sample: Dictionary = recorder.samples.back()
+	match sample.phase:
+		"down": machine.press(sample.id, sample.position, sample.time)
+		"move": machine.move(sample.id, sample.position, sample.time)
+		"up": machine.release(sample.id, sample.position, sample.time)
+		"cancel": machine.cancel(sample.id, sample.time)
+	recorded.emit(sample)
+
+func _process(_delta: float) -> void:
+	machine.advance(Time.get_ticks_msec())
+
+func _on_action(action: Dictionary) -> void:
+	if action.type == "AIM_DELTA":
+		camera_rig.look_delta(Vector2(action.dx, action.dy))
+
+func reset_input() -> void:
+	cancel_active()
+	recorder.samples.clear()
+	machine.reset()
 
 func cancel_active() -> void:
 	if recorder.cancel(recorder.active_id, Time.get_ticks_msec()):

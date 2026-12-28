@@ -1,0 +1,17 @@
+[
+  {"name":"quick swipe","events":[["down",1,0,0,0],["move",1,40,0,50],["up",1,40,0,80]],"expect":["DASH"],"state":"RELEASE"},
+  {"name":"swipe hold aim release","events":[["down",1,0,0,0],["move",1,40,0,20],["tick",0,0,0,220],["move",1,48,8,250],["up",1,48,8,260]],"expect":["DASH","AIM_ENTER","AIM_DELTA","SHOT"],"state":"RELEASE"},
+  {"name":"cancel while aiming","events":[["down",1,0,0,0],["move",1,0,-50,30],["tick",0,0,0,230],["cancel",1,0,0,250],["up",1,0,-50,260]],"expect":["DASH","AIM_ENTER","CANCEL"],"state":"CANCEL"},
+  {"name":"secondary finger ignored","events":[["down",1,0,0,0],["down",2,0,0,5],["move",2,100,0,20],["up",2,100,0,30],["cancel",2,0,0,31],["move",1,-40,0,40],["up",1,-40,0,90]],"expect":["DASH"],"state":"RELEASE"},
+  {"name":"tap and long press are not attacks","events":[["down",3,0,0,0],["tick",0,0,0,500],["up",3,0,0,550]],"expect":[],"state":"RELEASE"},
+  {"name":"deadzone boundary","events":[["down",1,0,0,0],["move",1,23,0,10],["move",1,24,0,20],["up",1,24,0,40]],"expect":["DASH"],"state":"RELEASE"},
+  {"name":"just before hold threshold","events":[["down",1,0,0,0],["move",1,40,0,20],["tick",0,0,0,219],["up",1,40,0,219]],"expect":["DASH"],"state":"RELEASE"},
+  {"name":"hold threshold and duplicate release","events":[["down",1,0,0,0],["move",1,40,0,20],["up",1,40,0,220],["up",1,40,0,240]],"expect":["DASH","AIM_ENTER","SHOT"],"state":"RELEASE"},
+  {"name":"jitter stays in tolerance","events":[["down",1,0,0,0],["move",1,40,0,20],["move",1,42,1,100],["move",1,39,-1,180],["tick",0,0,0,220],["up",1,39,-1,230]],"expect":["DASH","AIM_ENTER","SHOT"],"state":"RELEASE"},
+  {"name":"accumulated drift restarts hold","events":[["down",1,0,0,0],["move",1,40,0,20],["move",1,43,0,100],["move",1,46,0,190],["up",1,46,0,250]],"expect":["DASH"],"state":"RELEASE"},
+  {"name":"cancel tracking","events":[["down",1,0,0,0],["cancel",1,0,0,10],["tick",0,0,0,500]],"expect":["CANCEL"],"state":"CANCEL"},
+  {"name":"mouse fallback","events":[["down",-1,0,0,0],["move",-1,-40,-40,10],["tick",0,0,0,251],["up",-1,-40,-40,280]],"expect":["DASH","AIM_ENTER","SHOT"],"state":"RELEASE"},
+  {"name":"release motion crosses zone","events":[["down",1,0,0,0],["up",1,44,0,300]],"expect":["DASH"],"state":"RELEASE"},
+  {"name":"pointer reused after cancel","events":[["down",1,0,0,0],["cancel",1,0,0,10],["down",1,0,0,20],["move",1,30,0,30],["up",1,30,0,50]],"expect":["DASH"],"state":"RELEASE"},
+  {"name":"nonmonotonic timestamp cannot accelerate hold","events":[["down",1,0,0,100],["move",1,40,0,120],["move",1,46,0,110],["tick",0,0,0,319],["up",1,46,0,319]],"expect":["DASH"],"state":"RELEASE"}
+]
