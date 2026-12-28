@@ -50,6 +50,11 @@ function buildArena(scene){
       }
     }
   }
+  // Solid, brass practice panel placed to the left of the spawn.
+  box(-3.8,1.6,5.5,.35,3.2,4.5,wood);
+  for(const z of [3.35,7.65])box(-3.59,1.6,z,.07,3.2,.12,amber);
+  for(const y of [.25,2.95])box(-3.59,y,5.5,.07,.1,4.3,metal);
+  box(0,3,9.5,12,6,1,wall);
   // Railway bridge, far end and factory silhouette.
   box(0,6.85,-14,10.6,1.0,3.4,metal);
   for(let i=0;i<11;i++)box(-5+i,7.5,-12.4,.09,.9,.09,stone);
@@ -67,19 +72,19 @@ function buildArena(scene){
   const distant=new THREE.PointLight(0xd9bf92,20,18);distant.position.set(0,3,-25);scene.add(distant);
   return {textures:[brick,paving],materials};
 }
-export default function Arena({yaw,pitch}){
-  const host=useRef(null),render=useRef(null),look=useRef([yaw,pitch]);const [failed,setFailed]=useState(false);
-  look.current=[yaw,pitch];
+export default function Arena({yaw,pitch,position}){
+  const host=useRef(null),render=useRef(null),look=useRef([yaw,pitch,position]);const [failed,setFailed]=useState(false);
+  look.current=[yaw,pitch,position];
   useEffect(()=>{const el=host.current;let renderer,scene,camera,resources,observer;let disposed=false;
     try{
       renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;el.appendChild(renderer.domElement);
       scene=new THREE.Scene();scene.background=new THREE.Color(0x37433f);scene.fog=new THREE.FogExp2(0x3b4742,.045);
       camera=new THREE.PerspectiveCamera(69,1,.05,110);camera.position.set(0,1.65,5.5);camera.rotation.order='YXZ';resources=buildArena(scene);
-      const draw=()=>{if(disposed)return;camera.rotation.y=look.current[0];camera.rotation.x=look.current[1];renderer.render(scene,camera);};
+      const draw=()=>{if(disposed)return;camera.rotation.y=look.current[0];camera.rotation.x=look.current[1];const p=look.current[2];if(p)camera.position.set(p.x,p.y+.62,p.z);renderer.render(scene,camera);};
       const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw();};render.current=draw;observer=new ResizeObserver(resize);observer.observe(el);resize();
       const onLost=(event)=>{event.preventDefault();setFailed(true);};renderer.domElement.addEventListener('webglcontextlost',onLost);return()=>{disposed=true;observer.disconnect();render.current=null;renderer.domElement.removeEventListener('webglcontextlost',onLost);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();});resources.materials.forEach(m=>m.dispose());resources.textures.forEach(t=>t.dispose());renderer.dispose();renderer.domElement.remove();};
     }catch(error){console.warn('WebGL arena unavailable',error);setFailed(true);renderer?.dispose();return()=>{observer?.disconnect();renderer?.domElement.remove();};}
   },[]);
-  useEffect(()=>{render.current?.();},[yaw,pitch]);
+  useEffect(()=>{render.current?.();},[yaw,pitch,position]);
   return <div ref={host} className="arena-render" aria-hidden="true">{failed&&<div className="arena-fallback">3D preview unavailable. Gesture input still works; enable WebGL or use a compatible browser.</div>}</div>;
 }

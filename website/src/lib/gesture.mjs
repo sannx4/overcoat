@@ -1,11 +1,11 @@
 /** Browser implementation of the native deterministic gesture contract. */
 export const NONE = -999;
 export class GestureMachine {
-  constructor({deadZone=24,holdMs=200,slop=4}={}) {this.configure({deadZone,holdMs,slop});this.reset();}
+  constructor({deadZone=24,holdMs=200,slop=4,onAction=null}={}) {this.onAction=onAction;this.configure({deadZone,holdMs,slop});this.reset();}
   configure({deadZone=24,holdMs=200,slop=4}) {this.deadZone=Math.max(4,Math.min(150,deadZone));this.holdMs=Math.max(50,Math.min(1500,holdMs));this.slop=Math.max(1,Math.min(this.deadZone,slop));}
   reset(){Object.assign(this,{state:'IDLE',activeId:NONE,origin:[0,0],last:[0,0],anchor:[0,0],stableSince:0,lastAt:0,startedAt:0,actions:[],transitions:['IDLE'],samples:[],yaw:0,pitch:0});}
   setState(next){if(this.state!==next){this.state=next;this.transitions.push(next);}}
-  emit(type,dx=0,dy=0){this.actions.push({type,dx,dy,time:this.lastAt});if(this.actions.length>256)this.actions.shift();if(type==='AIM_DELTA'){this.yaw=((this.yaw-dx*.0035+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;this.pitch=Math.max(-80*Math.PI/180,Math.min(80*Math.PI/180,this.pitch-dy*.0035));}}
+  emit(type,dx=0,dy=0){this.actions.push({type,dx,dy,time:this.lastAt});if(this.actions.length>256)this.actions.shift();if(type==='AIM_DELTA'){this.yaw=((this.yaw-dx*.0035+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;this.pitch=Math.max(-80*Math.PI/180,Math.min(80*Math.PI/180,this.pitch-dy*.0035));}this.onAction?.(this.actions.at(-1));}
   record(phase,id,p){this.samples.push({phase,id,x:p[0],y:p[1],ms:this.lastAt-this.startedAt,distance:Math.hypot(p[0]-this.origin[0],p[1]-this.origin[1])});if(this.samples.length>256)this.samples.shift();}
   press(id,p,now){if(this.activeId!==NONE||id===NONE)return false;this.activeId=id;this.origin=[...p];this.last=[...p];this.anchor=[...p];this.stableSince=this.lastAt=this.startedAt=now;this.actions=[];this.samples=[];this.transitions=['IDLE'];this.state='IDLE';this.setState('TRACKING');this.record('down',id,p);return true;}
   move(id,p,now,record=true){if(id!==this.activeId||this.activeId===NONE)return false;this.lastAt=Math.max(this.lastAt,now);const dx=p[0]-this.last[0],dy=p[1]-this.last[1];this.last=[...p];const d=Math.hypot(p[0]-this.origin[0],p[1]-this.origin[1]);if(this.state==='TRACKING'&&d>=this.deadZone){this.anchor=[...p];this.stableSince=this.lastAt;this.setState('DASH');this.emit('DASH',p[0]-this.origin[0],p[1]-this.origin[1]);}else if(this.state==='DASH'&&Math.hypot(p[0]-this.anchor[0],p[1]-this.anchor[1])>this.slop){this.anchor=[...p];this.stableSince=this.lastAt;}else if(this.state==='AIM'&&(dx!==0||dy!==0)){this.emit('AIM_DELTA',dx,dy);}this.advance(this.lastAt);if(record)this.record('move',id,p);return true;}

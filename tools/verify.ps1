@@ -11,7 +11,7 @@ function Invoke-GodotChecked {
     }
 }
 Invoke-GodotChecked -GodotArgs @("--headless", "--path", "game", "--editor", "--import", "--quit")
-foreach ($Test in @("bootstrap", "physics", "camera", "pointer", "gestures", "router")) {
+foreach ($Test in @("bootstrap", "physics", "camera", "pointer", "gestures", "router", "dash", "leap", "redirect", "wall_kick")) {
     Invoke-GodotChecked -GodotArgs @("--headless", "--path", "game", "--script", "res://tests/test_$Test.gd")
 }
 Invoke-GodotChecked -GodotArgs @("--headless", "--path", "game", "--quit-after", "30")
