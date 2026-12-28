@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## Day 008: camera-relative dash with a low designer-configured vault arc.
+## Day 009: low vault with two bounded midair redirects.
 const Solver = preload("res://scripts/DashSolver.gd")
 
 @export_group("Gravity")
@@ -16,6 +16,9 @@ const Solver = preload("res://scripts/DashSolver.gd")
 @export_group("Acrobatic leap")
 @export_range(0.1, 1.5, 0.01) var leap_height := 0.56
 @export_range(0.0, 10.0, 0.1) var air_damping := 1.4
+@export_group("Air redirects")
+@export_range(0, 4, 1) var max_air_redirects := 2
+@export_range(0.05, 0.4, 0.01) var redirect_cooldown := 0.10
 
 @onready var camera_rig: Node3D = $CameraRig
 var spawn_position: Vector3
@@ -28,6 +31,11 @@ var landings := 0
 var flight_time := 0.0
 var flight_peak := 0.0
 var _launch_y := 0.0
+var air_redirects_remaining := 0
+var air_sequence_active := false
+var cooldown_remaining := 0.0
+var accepted_redirects := 0
+var rejected_redirects := 0
 
 func _ready() -> void:
 	spawn_position = global_position
@@ -54,12 +62,32 @@ func _consume_dash() -> void:
 	var target := _pending_target
 	_pending_target = Vector3.ZERO
 	if not grounded:
-		last_move_result = "AIRBORNE"
+		if not air_sequence_active:
+			last_move_result = "WAIT_FOR_LANDING"
+			rejected_redirects += 1
+			return
+		if air_redirects_remaining <= 0:
+			last_move_result = "NO_CHARGES"
+			rejected_redirects += 1
+			return
+		if cooldown_remaining > 0.000001:
+			last_move_result = "COOLDOWN"
+			rejected_redirects += 1
+			return
+		air_redirects_remaining -= 1
+		accepted_redirects += 1
+		accepted_dashes += 1
+		cooldown_remaining = redirect_cooldown
+		velocity = Solver.apply_impulse(velocity, target, velocity_carry, max_dash_speed)
+		dash_remaining = max_dash_distance
+		last_move_result = "REDIRECT"
 		return
 	velocity = Solver.apply_impulse(velocity, target, velocity_carry, max_dash_speed)
 	# v = sqrt(2gh). No jump key: a valid grounded swipe launches the vault.
 	velocity.y = sqrt(2.0 * maxf(gravity, 0.01) * leap_height)
 	grounded = false
+	air_sequence_active = true
+	cooldown_remaining = redirect_cooldown
 	flight_time = 0.0
 	flight_peak = 0.0
 	_launch_y = global_position.y
@@ -68,6 +96,7 @@ func _consume_dash() -> void:
 	last_move_result = "LEAP"
 
 func _physics_process(delta: float) -> void:
+	cooldown_remaining = maxf(0.0, cooldown_remaining - delta)
 	_consume_dash()
 	if not grounded:
 		velocity.y = maxf(velocity.y - gravity * delta, -max_fall_speed)
@@ -84,7 +113,16 @@ func _physics_process(delta: float) -> void:
 		flight_peak = maxf(flight_peak, global_position.y - _launch_y)
 		if grounded:
 			landings += 1
+			air_redirects_remaining = max_air_redirects
+			air_sequence_active = false
+			cooldown_remaining = 0.0
 			last_move_result = "LANDED"
+	elif not grounded:
+		# Falling from a platform also starts an airborne sequence.
+		air_sequence_active = true
+		flight_time = 0.0
+		flight_peak = 0.0
+		_launch_y = before.y
 	_damp_horizontal(delta, ground_damping if grounded else air_damping)
 	if global_position.y < -10.0:
 		reset_to_spawn()
@@ -119,4 +157,9 @@ func reset_to_spawn() -> void:
 	flight_time = 0.0
 	flight_peak = 0.0
 	_launch_y = spawn_position.y
+	air_redirects_remaining = 0
+	air_sequence_active = false
+	cooldown_remaining = 0.0
+	accepted_redirects = 0
+	rejected_redirects = 0
 	last_move_result = "READY"
