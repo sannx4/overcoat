@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## Day 007: camera-relative dash, bounded horizontal speed and travel.
+## Day 008: camera-relative dash with a low designer-configured vault arc.
 const Solver = preload("res://scripts/DashSolver.gd")
 
 @export_group("Gravity")
@@ -13,6 +13,9 @@ const Solver = preload("res://scripts/DashSolver.gd")
 @export_range(0.0, 10.0, 0.1) var ground_damping := 5.0
 @export_range(0.0, 1.0, 0.01) var velocity_carry := 0.25
 @export_range(0.1, 12.0, 0.1) var max_dash_distance := 5.0
+@export_group("Acrobatic leap")
+@export_range(0.1, 1.5, 0.01) var leap_height := 0.56
+@export_range(0.0, 10.0, 0.1) var air_damping := 1.4
 
 @onready var camera_rig: Node3D = $CameraRig
 var spawn_position: Vector3
@@ -21,6 +24,10 @@ var _pending_target := Vector3.ZERO
 var dash_remaining := 0.0
 var last_move_result := "READY"
 var accepted_dashes := 0
+var landings := 0
+var flight_time := 0.0
+var flight_peak := 0.0
+var _launch_y := 0.0
 
 func _ready() -> void:
 	spawn_position = global_position
@@ -46,10 +53,19 @@ func _consume_dash() -> void:
 		return
 	var target := _pending_target
 	_pending_target = Vector3.ZERO
+	if not grounded:
+		last_move_result = "AIRBORNE"
+		return
 	velocity = Solver.apply_impulse(velocity, target, velocity_carry, max_dash_speed)
+	# v = sqrt(2gh). No jump key: a valid grounded swipe launches the vault.
+	velocity.y = sqrt(2.0 * maxf(gravity, 0.01) * leap_height)
+	grounded = false
+	flight_time = 0.0
+	flight_peak = 0.0
+	_launch_y = global_position.y
 	dash_remaining = max_dash_distance
 	accepted_dashes += 1
-	last_move_result = "DASH"
+	last_move_result = "LEAP"
 
 func _physics_process(delta: float) -> void:
 	_consume_dash()
@@ -59,10 +75,17 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	_limit_horizontal_travel(delta)
 	var before := global_position
+	var was_grounded := grounded
 	move_and_slide()
 	grounded = is_on_floor()
 	_charge_travel(before)
-	_damp_horizontal(delta, ground_damping)
+	if not was_grounded:
+		flight_time += delta
+		flight_peak = maxf(flight_peak, global_position.y - _launch_y)
+		if grounded:
+			landings += 1
+			last_move_result = "LANDED"
+	_damp_horizontal(delta, ground_damping if grounded else air_damping)
 	if global_position.y < -10.0:
 		reset_to_spawn()
 
@@ -92,4 +115,8 @@ func reset_to_spawn() -> void:
 	_pending_target = Vector3.ZERO
 	dash_remaining = 0.0
 	accepted_dashes = 0
+	landings = 0
+	flight_time = 0.0
+	flight_peak = 0.0
+	_launch_y = spawn_position.y
 	last_move_result = "READY"
