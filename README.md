@@ -1,18 +1,20 @@
 # OVERCOAT — Days 001–010
 Original one-handed, portrait FPS foundation set in a noir industrial world. This bundle contains the native **Godot** project, a separate **React/Vite** website and gesture simulator, automated tests, a production website build and local Git history. The legacy reels prototype is linked inside the new website; it is not part of the native implementation.
 
-## Start here (Windows CMD)
+## Permanent project folder (Windows CMD)
+Use one root folder, e.g. `F:\overcoat`, throughout development. The archive contains the project files directly, not a day-numbered parent folder. Back up any local changes before applying an update: archive extraction replaces files with matching paths; it does not merge edits.
 
-If the archive is in Downloads and you are in `F:\overcoat`, extract this **cumulative ZIP** into a new folder (not over your older project):
+From CMD in the permanent project folder:
 
 ```cmd
 cd /d F:\overcoat
-tar -xf "%USERPROFILE%\Downloads\OVERCOAT_Days_001_010.zip"
-cd OVERCOAT_Days_001_010
+tar -xf "%USERPROFILE%\Downloads\OVERCOAT.zip"
 code .
 ```
 
-1. Extract the ZIP to a normal folder, e.g. `F:\overcoat\OVERCOAT_Days_001_010`. Keep the folder structure intact.
+If migrating the old nested Days 001–006 directory, move that entire old directory outside the permanent root as a backup before extracting. Do not delete it until you confirm that the new build works. The archive is cumulative.
+
+1. Keep the root structure (`game/`, `website/`, `docs/`, `tools/`, `history/`) intact.
 2. Install Godot 4.8 stable (standard edition), Blender, Git and Node.js using the official links in [TOOLS.md](docs/TOOLS.md). Android tooling is needed for later Android deployment, not for running these ten days in the Godot editor.
 3. Open Godot Project Manager → **Import** → select `game/project.godot` → Import & Edit.
 4. Press **F5**. The player falls onto the floor. Swipe past the threshold to launch a low vault; new swipes midair redirect up to twice. Swipe strongly left into the brass practice wall to see a kick. Stop ≥200 ms after a swipe to aim; move while held to rotate the camera and release for a shot intent. Escape cancels and R resets. I/J/K/L debug camera. Mobile touch follows the same logic; this build has no APK.
@@ -86,23 +88,26 @@ npm run test:browser
 
 If using a compatible preinstalled Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Test screenshots go to `website/test-results/`.
 
-## Restore daily Git commits
-A Git bundle is included so you have ten daily checkpoints and two web-lab integration commits, not just a snapshot. To start a new Git repository containing that history (run from the extracted folder):
+## Restore daily Git commits without a new project directory
+The offline Git bundle contains all ten checkpoints, web integrations and the packaging update. If the permanent project root **does not already have a Git repository**, run these commands once in that folder:
 
-```powershell
-git clone history/overcoat-movement.bundle ../overcoat-repo
-cd ../overcoat-repo
+```cmd
+git init -b main
+git fetch history/overcoat-movement.bundle refs/heads/main
+git reset --mixed FETCH_HEAD
 git log --oneline
 git status
 ```
 
-After creating your own empty GitHub repository, set the remote yourself:
-```
-git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+The mixed reset sets the local commit/index without changing working-tree files. Do not run this initialization/reset sequence in an existing repository with your own commits; use its existing history and review changes instead. The project ZIP includes the production build, but Git ignores generated outputs and the offline bundle.
+
+After creating your own empty GitHub repository, set its remote:
+```cmd
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
 git push -u origin main
 ```
-No remote has been configured or pushed. The bundle is offline and carries the local history. The Git clone contains sources, not ignored build or dependency outputs; rebuild the website with npm.
 
+No remote push has been performed.
 ## Scope boundary
 Days 001–010 implement actual camera-relative movement, low vault arcs, two midair redirects and a single designated wall kick per airborne sequence. **Shot remains an intent, not a weapon or combat system.** The Godot arena is still a graybox collision test; the more detailed browser scene uses a separate fixed-step movement approximation. There is no opponent AI, multiplayer service, map builder, completed story, Android APK, device performance validation or final cinematic rendering yet. Local Git commits have been verified; remote pushing needs your own repository URL.
 
