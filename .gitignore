@@ -1,0 +1,15 @@
+.godot/
+.import/
+node_modules/
+dist/
+*.apk
+*.aab
+*.keystore
+*.jks
+.env
+.env.*
+!.env.example
+__pycache__/
+test-results/
+playwright-report/
+.DS_Store

@@ -1,0 +1,90 @@
+[gd_scene load_steps=9 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.22, 0.24, 0.20, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+material = SubResource("Mat_floor")
+size = Vector3(24, 0.40, 30)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(24, 0.40, 30)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.25, 0.26, 0.22, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="Mesh_wall"]
+material = SubResource("Mat_wall")
+size = Vector3(24, 6, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_crate"]
+albedo_color = Color(0.36, 0.28, 0.18, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="Mesh_crate"]
+material = SubResource("Mat_crate")
+size = Vector3(2, 2.2, 2)
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.13, 0.15, 0.13, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.64, 0.69, 0.61, 1)
+ambient_light_energy = 0.7
+fog_enabled = true
+fog_light_color = Color(0.16, 0.18, 0.15, 1)
+fog_density = 0.025
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -35, 0)
+light_color = Color(1, 0.82, 0.61, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.2, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("Mesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Shape_floor")
+
+[node name="RearWall" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3, -13)
+mesh = SubResource("Mesh_wall")
+
+[node name="LeftWall" type="MeshInstance3D" parent="."]
+position = Vector3(-11.8, 3, 0)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.1, 1, 1)
+mesh = SubResource("Mesh_wall")
+
+[node name="RightWall" type="MeshInstance3D" parent="."]
+position = Vector3(11.8, 3, 0)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.1, 1, 1)
+mesh = SubResource("Mesh_wall")
+
+[node name="CrateA" type="MeshInstance3D" parent="."]
+position = Vector3(-3.1, 1.1, -5)
+mesh = SubResource("Mesh_crate")
+
+[node name="CrateB" type="MeshInstance3D" parent="."]
+position = Vector3(3, 1.1, -8)
+mesh = SubResource("Mesh_crate")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 2.6, 5.2)
+rotation_degrees = Vector3(-6, 0, 0)
+current = true
+fov = 64.0
