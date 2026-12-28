@@ -7,6 +7,7 @@ var machine := Machine.new()
 @export var hold_ms := 200
 @export var stationary_slop := 4.0
 @onready var camera_rig: Node3D = get_node("../Player/CameraRig")
+@onready var player: CharacterBody3D = get_node("../Player")
 signal recorded(sample: Dictionary)
 
 func _ready() -> void:
@@ -51,7 +52,9 @@ func _process(_delta: float) -> void:
 	machine.advance(Time.get_ticks_msec())
 
 func _on_action(action: Dictionary) -> void:
-	if action.type == "AIM_DELTA":
+	if action.type == "DASH":
+		player.queue_dash(Vector2(action.dx, action.dy), dead_zone)
+	elif action.type == "AIM_DELTA":
 		camera_rig.look_delta(Vector2(action.dx, action.dy))
 
 func reset_input() -> void:
