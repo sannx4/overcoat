@@ -1,4 +1,6 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1_player"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.22, 0.24, 0.20, 1)
@@ -83,8 +85,5 @@ mesh = SubResource("Mesh_crate")
 position = Vector3(3, 1.1, -8)
 mesh = SubResource("Mesh_crate")
 
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 2.6, 5.2)
-rotation_degrees = Vector3(-6, 0, 0)
-current = true
-fov = 64.0
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(0, 3.2, 5.5)
