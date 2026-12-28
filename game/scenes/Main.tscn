@@ -1,6 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1_player"]
+
+[ext_resource type="Script" path="res://scripts/InputRouter.gd" id="2_router"]
+[ext_resource type="Script" path="res://scripts/GestureHUD.gd" id="3_hud"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.22, 0.24, 0.20, 1)
@@ -87,3 +90,18 @@ mesh = SubResource("Mesh_crate")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 3.2, 5.5)
+
+[node name="InputRouter" type="Node" parent="."]
+script = ExtResource("2_router")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="GestureHUD" type="Control" parent="Overlay"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_hud")

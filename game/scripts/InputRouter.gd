@@ -1,0 +1,42 @@
+extends Node
+const Recorder = preload("res://scripts/PointerRecorder.gd")
+var recorder := Recorder.new()
+signal recorded(sample: Dictionary)
+
+func _ready() -> void:
+	Bootstrap.cancel_requested.connect(cancel_active)
+	Bootstrap.reset_requested.connect(cancel_active)
+
+func _input(event: InputEvent) -> void:
+	var now := Time.get_ticks_msec()
+	var accepted := false
+	if event is InputEventScreenTouch:
+		if event.canceled:
+			accepted = recorder.cancel(event.index, now)
+		elif event.pressed:
+			accepted = recorder.begin(event.index, event.position, now)
+		else:
+			accepted = recorder.end(event.index, event.position, now)
+	elif event is InputEventScreenDrag:
+		accepted = recorder.move(event.index, event.position, now)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION:
+		if event.pressed:
+			accepted = recorder.begin(Recorder.MOUSE_POINTER, event.position, now)
+		else:
+			accepted = recorder.end(Recorder.MOUSE_POINTER, event.position, now)
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+		accepted = recorder.move(Recorder.MOUSE_POINTER, event.position, now)
+	if accepted:
+		_publish()
+		get_viewport().set_input_as_handled()
+
+func _publish() -> void:
+	recorded.emit(recorder.samples.back())
+
+func cancel_active() -> void:
+	if recorder.cancel(recorder.active_id, Time.get_ticks_msec()):
+		_publish()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		cancel_active()
