@@ -1,0 +1,24 @@
+$ErrorActionPreference = "Stop"
+Set-Location (Join-Path $PSScriptRoot "..")
+$Godot = if ($env:GODOT_BIN) { $env:GODOT_BIN } else { "godot" }
+function Invoke-GodotChecked {
+    param([string[]] $GodotArgs)
+    $Result = & $Godot @GodotArgs 2>&1
+    $Exit = $LASTEXITCODE
+    $Result | Write-Output
+    if ($Exit -ne 0 -or (($Result | Out-String) -match '(?m)(^|\s)(SCRIPT ERROR|ERROR):')) {
+        throw "Godot verification failed: $GodotArgs"
+    }
+}
+Invoke-GodotChecked -GodotArgs @("--headless", "--path", "game", "--editor", "--import", "--quit")
+foreach ($Test in @("bootstrap", "physics", "camera", "pointer", "gestures", "router")) {
+    Invoke-GodotChecked -GodotArgs @("--headless", "--path", "game", "--script", "res://tests/test_$Test.gd")
+}
+Invoke-GodotChecked -GodotArgs @("--headless", "--path", "game", "--quit-after", "30")
+Push-Location website
+try {
+    npm test
+    if ($LASTEXITCODE -ne 0) { throw "npm test failed" }
+    npm run build
+    if ($LASTEXITCODE -ne 0) { throw "npm build failed" }
+} finally { Pop-Location }

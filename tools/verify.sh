@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+godot_bin="${GODOT_BIN:-godot}"
+run_checked() {
+  local log
+  log="$(mktemp)"
+  if ! "$@" >"$log" 2>&1; then cat "$log"; rm -f "$log"; return 1; fi
+  cat "$log"
+  if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR):' "$log"; then rm -f "$log"; return 1; fi
+  rm -f "$log"
+}
+run_checked "$godot_bin" --headless --path game --editor --import --quit
+for test in bootstrap physics camera pointer gestures router; do
+  run_checked "$godot_bin" --headless --path game --script "res://tests/test_${test}.gd"
+done
+run_checked "$godot_bin" --headless --path game --quit-after 30
+(cd website && npm test && npm run build)

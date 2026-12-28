@@ -11,6 +11,13 @@ func _run() -> void:
 		errors.append("Portrait viewport mismatch.")
 	if ProjectSettings.get_setting("display/window/stretch/aspect") != "keep":
 		errors.append("Aspect must be preserved.")
+	if root.content_scale_size != expected or root.content_scale_aspect != Window.CONTENT_SCALE_ASPECT_KEEP:
+		errors.append("Root viewport does not preserve the virtual portrait canvas.")
+	for test_size: Vector2i in [Vector2i(800, 600), Vector2i(360, 640)]:
+		root.size = test_size
+		await process_frame
+		if root.get_visible_rect().size != Vector2(expected):
+			errors.append("Portrait viewport changed after resize to " + str(test_size))
 	if Engine.physics_ticks_per_second != 60:
 		errors.append("Physics tick must be 60.")
 	for action: String in ["debug_reset", "gesture_cancel", "look_left", "look_right", "look_up", "look_down"]:
