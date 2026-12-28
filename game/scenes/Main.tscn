@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1_player"]
 
@@ -32,6 +32,31 @@ roughness = 0.78
 material = SubResource("Mat_crate")
 size = Vector3(2, 2.2, 2)
 
+[sub_resource type="BoxShape3D" id="Shape_wall"]
+size = Vector3(24, 6, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_side"]
+material = SubResource("Mat_wall")
+size = Vector3(0.4, 6, 28.5)
+
+[sub_resource type="BoxShape3D" id="Shape_side"]
+size = Vector3(0.4, 6, 28.5)
+
+[sub_resource type="BoxShape3D" id="Shape_crate"]
+size = Vector3(2, 2.2, 2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_kick"]
+albedo_color = Color(0.48, 0.35, 0.17, 1)
+roughness = 0.6
+metallic = 0.35
+
+[sub_resource type="BoxMesh" id="Mesh_kick"]
+material = SubResource("Mat_kick")
+size = Vector3(0.35, 3.2, 4.5)
+
+[sub_resource type="BoxShape3D" id="Shape_kick"]
+size = Vector3(0.35, 3.2, 4.5)
+
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
 background_color = Color(0.13, 0.15, 0.13, 1)
@@ -64,29 +89,82 @@ mesh = SubResource("Mesh_floor")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("Shape_floor")
 
-[node name="RearWall" type="MeshInstance3D" parent="."]
+[node name="RearWall" type="StaticBody3D" parent="."]
 position = Vector3(0, 3, -13)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RearWall"]
 mesh = SubResource("Mesh_wall")
 
-[node name="LeftWall" type="MeshInstance3D" parent="."]
-position = Vector3(-11.8, 3, 0)
-rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(1.1, 1, 1)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RearWall"]
+shape = SubResource("Shape_wall")
+
+[node name="FrontWall" type="StaticBody3D" parent="."]
+position = Vector3(0, 3, 14.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="FrontWall"]
 mesh = SubResource("Mesh_wall")
 
-[node name="RightWall" type="MeshInstance3D" parent="."]
-position = Vector3(11.8, 3, 0)
-rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(1.1, 1, 1)
-mesh = SubResource("Mesh_wall")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FrontWall"]
+shape = SubResource("Shape_wall")
 
-[node name="CrateA" type="MeshInstance3D" parent="."]
+[node name="LeftWall" type="StaticBody3D" parent="." groups=["wall_kick"]]
+position = Vector3(-11.8, 3, 0.6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="LeftWall"]
+mesh = SubResource("Mesh_side")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeftWall"]
+shape = SubResource("Shape_side")
+
+[node name="RightWall" type="StaticBody3D" parent="." groups=["wall_kick"]]
+position = Vector3(11.8, 3, 0.6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RightWall"]
+mesh = SubResource("Mesh_side")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RightWall"]
+shape = SubResource("Shape_side")
+
+[node name="CrateA" type="StaticBody3D" parent="."]
 position = Vector3(-3.1, 1.1, -5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CrateA"]
 mesh = SubResource("Mesh_crate")
 
-[node name="CrateB" type="MeshInstance3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateA"]
+shape = SubResource("Shape_crate")
+
+[node name="CrateB" type="StaticBody3D" parent="."]
 position = Vector3(3, 1.1, -8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CrateB"]
 mesh = SubResource("Mesh_crate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateB"]
+shape = SubResource("Shape_crate")
+
+[node name="KickTrainingWall" type="StaticBody3D" parent="." groups=["wall_kick"]]
+position = Vector3(-3.8, 1.6, 5.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="KickTrainingWall"]
+mesh = SubResource("Mesh_kick")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KickTrainingWall"]
+shape = SubResource("Shape_kick")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 3.2, 5.5)
