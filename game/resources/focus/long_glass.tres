@@ -1,8 +1,15 @@
 [gd_resource type="Resource" load_steps=2 format=3]
-[ext_resource type="Script" path="res://scripts/FocusProfile.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/WeaponProfile.gd" id="1"]
 [resource]
 script = ExtResource("1")
 profile_id = "long_glass"
-display_name = "Long glass"
+display_name = "Long Glass"
 focused_fov = 36.0
 scope_mask = true
+head_damage = 100
+torso_damage = 55
+limb_damage = 30
+cooldown_ms = 350
+recovery_seconds = 0.22
+recoil_distance = 0.035
+silhouette = 0

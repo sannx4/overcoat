@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/WeaponProfile.gd" id="1"]
+[resource]
+script = ExtResource("1")
+profile_id = "brass_heavy"
+display_name = "Brass Heavy"
+focused_fov = 42.0
+scope_mask = true
+head_damage = 100
+torso_damage = 65
+limb_damage = 35
+cooldown_ms = 650
+recovery_seconds = 0.32
+equip_seconds = 0.30
+recoil_distance = 0.055
+silhouette = 2

@@ -1,8 +1,15 @@
 [gd_resource type="Resource" load_steps=2 format=3]
-[ext_resource type="Script" path="res://scripts/FocusProfile.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/WeaponProfile.gd" id="1"]
 [resource]
 script = ExtResource("1")
 profile_id = "iron_sight"
-display_name = "Iron sight"
+display_name = "Iron Sight"
 focused_fov = 48.0
 scope_mask = false
+head_damage = 75
+torso_damage = 40
+limb_damage = 22
+cooldown_ms = 240
+recovery_seconds = 0.15
+recoil_distance = 0.022
+silhouette = 1

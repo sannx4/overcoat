@@ -36,7 +36,7 @@ func resolve(command: Dictionary) -> Dictionary:
 	var origin: Vector3 = command.origin
 	var direction: Vector3 = command.direction
 	if not origin.is_finite() or not direction.is_finite() or direction.length_squared() < 0.000001:
-		return {"id": command.id, "kind": "INVALID", "position": origin, "distance": 0.0, "collider": ""}
+		return {"id": command.id, "kind": "INVALID", "position": origin, "distance": 0.0, "collider": "", "profile_id": command.get("profile_id", "")}
 	var endpoint := origin + direction.normalized() * max_distance
 	var query := PhysicsRayQueryParameters3D.create(origin, endpoint, WORLD_MASK | TARGET_MASK, _exclusions())
 	query.collide_with_areas = true
