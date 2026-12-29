@@ -1,13 +1,16 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1_player"]
 
 [ext_resource type="Script" path="res://scripts/InputRouter.gd" id="2_router"]
 [ext_resource type="Script" path="res://scripts/GestureHUD.gd" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/ShotResolver.gd" id="4_shots"]
+[ext_resource type="PackedScene" path="res://scenes/PracticeTarget.tscn" id="5_target"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
-albedo_color = Color(0.22, 0.24, 0.20, 1)
-roughness = 0.85
+albedo_color = Color(0.16, 0.19, 0.18, 1)
+roughness = 0.72
+metallic = 0.12
 
 [sub_resource type="BoxMesh" id="Mesh_floor"]
 material = SubResource("Mat_floor")
@@ -17,7 +20,7 @@ size = Vector3(24, 0.40, 30)
 size = Vector3(24, 0.40, 30)
 
 [sub_resource type="StandardMaterial3D" id="Mat_wall"]
-albedo_color = Color(0.25, 0.26, 0.22, 1)
+albedo_color = Color(0.22, 0.24, 0.22, 1)
 roughness = 0.92
 
 [sub_resource type="BoxMesh" id="Mesh_wall"]
@@ -25,7 +28,7 @@ material = SubResource("Mat_wall")
 size = Vector3(24, 6, 0.4)
 
 [sub_resource type="StandardMaterial3D" id="Mat_crate"]
-albedo_color = Color(0.36, 0.28, 0.18, 1)
+albedo_color = Color(0.35, 0.25, 0.15, 1)
 roughness = 0.78
 
 [sub_resource type="BoxMesh" id="Mesh_crate"]
@@ -64,8 +67,8 @@ ambient_light_source = 3
 ambient_light_color = Color(0.64, 0.69, 0.61, 1)
 ambient_light_energy = 0.7
 fog_enabled = true
-fog_light_color = Color(0.16, 0.18, 0.15, 1)
-fog_density = 0.025
+fog_light_color = Color(0.19, 0.22, 0.21, 1)
+fog_density = 0.018
 
 [node name="Main" type="Node3D"]
 
@@ -166,11 +169,20 @@ mesh = SubResource("Mesh_kick")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="KickTrainingWall"]
 shape = SubResource("Shape_kick")
 
+[node name="ClearTarget" parent="." instance=ExtResource("5_target")]
+position = Vector3(0, 1.48, -6)
+
+[node name="OccludedTarget" parent="." instance=ExtResource("5_target")]
+position = Vector3(3, 1.48, -10)
+
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 3.2, 5.5)
 
 [node name="InputRouter" type="Node" parent="."]
 script = ExtResource("2_router")
+
+[node name="ShotResolver" type="Node3D" parent="."]
+script = ExtResource("4_shots")
 
 [node name="Overlay" type="CanvasLayer" parent="."]
 
