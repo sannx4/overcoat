@@ -5,6 +5,7 @@ import BlurText from './components/reactbits/BlurText.jsx';
 import StatusBadge from './components/watermelon/StatusBadge.jsx';
 import CommandButton from './components/kokonutui/CommandButton.tsx';
 import Arena from './components/Arena.jsx';
+import {TRACE,tracePoints} from './lib/visualTrace.mjs';
 import TraceChart from './components/TraceChart.jsx';
 import {GestureMachine,NONE} from './lib/gesture.mjs';
 import {MovementModel} from './lib/movement.mjs';
@@ -79,7 +80,8 @@ function App(){
  const applyThreshold=(zone,hold)=>{reset();machine.current.configure({deadZone:zone,holdMs:hold});setDeadZone(zone);setHoldMs(hold);};
  const {state,samples,actions,transitions,elapsed,activeId,yaw,pitch}=snapshot;
  const last=samples.at(-1),shotCount=shot.current?1:0,active=activeId!==NONE;
- const trace= samples.map(s=>s.x+','+s.y).join(' ');
+ const visibleTrace=tracePoints(samples);
+ const trace=visibleTrace.map(s=>s.x+','+s.y).join(' ');
  const viewHeight=arena.current?Math.round(arena.current.clientHeight*540/Math.max(1,arena.current.clientWidth)):960;
  return <>
  <header className="header"><div className="header-inner"><a className="brand" href="#top"><img src="/mark.svg" alt="" width="34" height="34"/><span>OVERCOAT<span className="brand-sub">DEVELOPMENT STUDIO</span></span></a><button className="menu-toggle" aria-label={menu?'Close navigation':'Open navigation'} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button><nav className={menu?'nav open':'nav'} aria-label="Main navigation"><a href="#lab" onClick={()=>setMenu(false)}>Gesture lab</a><a href="#foundation" onClick={()=>setMenu(false)}>Foundation</a><a href="/legacy-demo.html" className="nav-demo">Legacy demo <ArrowUpRight size={15}/></a></nav><span className="version">BUILD 0.16.0</span></div></header>
@@ -106,7 +108,7 @@ function App(){
             {state==="AIM"&&FOCUS_PROFILES[profileIndex].mask&&<div className="scope-mask" data-testid="scope-mask"/>}
             <div className={state==="AIM"?"crosshair focused":"crosshair"}><span/><span/><i/></div>
             {state!=='AIM'&&<div className={'thumb-guide '+hand} aria-hidden="true"><MoveUpRight size={30}/><span>SWIPE</span></div>}
-            {samples.length>0&&state!=="AIM"&&<svg className="trace-overlay" viewBox={'0 0 540 '+viewHeight} preserveAspectRatio="none" aria-hidden="true"><polyline points={trace} fill="none" stroke="#e8c087" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><circle cx={samples[0].x} cy={samples[0].y} r="7" fill="#e6e2ce"/><circle cx={last.x} cy={last.y} r="9" fill="#d5ae70" stroke="#111511" strokeWidth="2"/></svg>}
+            {visibleTrace.length>0&&state!=="AIM"&&<svg className="trace-overlay" viewBox={'0 0 540 '+viewHeight} preserveAspectRatio="none" aria-hidden="true">{visibleTrace.length>1&&<><polyline points={trace} fill="none" stroke={TRACE.dark} strokeWidth={TRACE.outer} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/><polyline points={trace} fill="none" stroke={TRACE.light} strokeWidth={TRACE.inner} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/><circle cx={visibleTrace[0].x} cy={visibleTrace[0].y} r={TRACE.startRadius} fill={TRACE.light} stroke={TRACE.dark} strokeWidth="1.5" vectorEffect="non-scaling-stroke"/></>}<circle cx={visibleTrace.at(-1).x} cy={visibleTrace.at(-1).y} r={TRACE.endRadius} fill={TRACE.light} stroke={TRACE.dark} strokeWidth="1.5" vectorEffect="non-scaling-stroke"/></svg>}
             {state==="AIM"?<div className="cancel-zone" data-testid="cancel-zone">SLIDE DOWN TO CANCEL</div>:<div className="stage-message"><Crosshair size={18}/><span>{INSTRUCTIONS[state]}</span></div>}
           </div>
           <div className="control-row"><div className="control-prompt"><span>TRY A GESTURE</span><small>Runs the same state machine.</small></div><div className="simulation-buttons"><button disabled={active||simulating} onClick={()=>simulate('quick')}>Quick swipe</button><button disabled={active||simulating} onClick={()=>simulate('aim')}>Hold & aim</button><button disabled={active||simulating} onClick={()=>simulate('cancel')}>Cancel test</button><button className="drill-button" disabled={active||simulating} onClick={()=>runDrill('redirect')}>Redirect drill</button><button className="drill-button" disabled={active||simulating} onClick={()=>runDrill('kick')}>Wall kick drill</button><button className="drill-button" disabled={active||simulating} onClick={()=>runRayDrill("clear")}>Clear ray</button><button className="drill-button" disabled={active||simulating} onClick={()=>runRayDrill("blocked")}>Blocked ray</button></div></div>

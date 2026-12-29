@@ -11,7 +11,7 @@ run_checked() {
   rm -f "$log"
 }
 run_checked "$godot_bin" --headless --path game --editor --import --quit
-for test in bootstrap physics camera pointer gestures router dash leap redirect wall_kick comfort focus sensitivity scope shot_gate raycast dressing; do
+for test in bootstrap physics camera pointer gestures router dash leap redirect wall_kick comfort focus sensitivity scope shot_gate raycast dressing portrait_visual framing_visual frame_diagnostics trace_visual; do
   run_checked "$godot_bin" --headless --path game --script "res://tests/test_${test}.gd"
 done
 run_checked "$godot_bin" --headless --path game --quit-after 30

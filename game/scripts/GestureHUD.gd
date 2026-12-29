@@ -1,6 +1,7 @@
 extends Control
 const Portrait = preload("res://scripts/PortraitLayout.gd")
 const Framing = preload("res://scripts/FrameDiagnostics.gd")
+const TouchTrace = preload("res://scripts/TouchTrace.gd")
 @export var show_frame_diagnostics := false
 ## Optional logical insets for devices with larger reserved edges (L,T,R,B).
 @export var additional_safe_insets := Vector4.ZERO
@@ -68,13 +69,7 @@ func _draw() -> void:
 		draw_circle(Vector2(hint_x, h * 0.76), 23, Color(0.7, 0.6, 0.4, 0.15), true)
 		draw_arc(Vector2(hint_x, h * 0.76), 23, 0, TAU, 36, GOLD, 1.0, true)
 	if not rec.samples.is_empty() and not rig.aiming:
-		var points := PackedVector2Array()
-		for sample: Dictionary in rec.samples:
-			points.append(sample.position)
-		if points.size() > 1:
-			draw_polyline(points, GOLD, 4.0, true)
-		draw_circle(points[0], 6.0, INK)
-		draw_circle(points[-1], 8.0, GOLD)
+		TouchTrace.draw_on(self, TouchTrace.points_from(rec.samples), scale)
 		var last: Dictionary = rec.samples.back()
 		draw_rect(bottom, PANEL)
 		draw_string(font, Vector2(text_x, bottom.position.y + 30 * scale), "%s   •   %d ms" % [router.machine.actions.back().type if not router.machine.actions.is_empty() else last.phase.to_upper(), last.time - rec.started_at], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(20 * scale)), GOLD)
