@@ -13,7 +13,7 @@ func _run() -> void:
 	var dark := Trace.DARK.srgb_to_linear().get_luminance()
 	if (light + 0.05) / (dark + 0.05) < 7.0:
 		failures += 1
-	var scene := load("res://scenes/TraceContrast.tscn").instantiate()
+	var scene := load("res://scenes/TraceContrast.tscn").instantiate() as Control
 	root.add_child(scene)
 	await process_frame
 	await process_frame

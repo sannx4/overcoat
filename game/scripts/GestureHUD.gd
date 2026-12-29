@@ -61,7 +61,10 @@ func _draw() -> void:
 		draw_circle(center, 2, GOLD)
 		var zone_y: float = h * router.cancel_zone_ratio
 		draw_rect(Rect2(0, zone_y, w, h - zone_y), Color(0.15, 0.045, 0.035, 0.91))
-		draw_string(font, Vector2(safe.position.x, minf(zone_y + 32 * scale, h - 12 * scale)), "SLIDE DOWN TO CANCEL", HORIZONTAL_ALIGNMENT_CENTER, safe.size.x, maxi(10, roundi(18 * scale)), INK)
+		var cancel_label_y := minf(zone_y + 32 * scale, safe.end.y - 4 * scale)
+		if cancel_label_y < zone_y + 20 * scale:
+			draw_rect(Rect2(safe.position.x, cancel_label_y - 23 * scale, safe.size.x, 29 * scale), PANEL)
+		draw_string(font, Vector2(safe.position.x, cancel_label_y), "SLIDE DOWN TO CANCEL", HORIZONTAL_ALIGNMENT_CENTER, safe.size.x, maxi(10, roundi(18 * scale)), INK)
 	else:
 		draw_line(center - Vector2(9, 0), center + Vector2(9, 0), GOLD, 2.0)
 		draw_line(center - Vector2(0, 9), center + Vector2(0, 9), GOLD, 2.0)

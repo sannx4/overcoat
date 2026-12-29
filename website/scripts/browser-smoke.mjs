@@ -22,11 +22,15 @@ try{
  await page.waitForTimeout(850);
  assert.equal(await page.locator('h1').count(),1);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+ const desktopStage=await page.getByTestId('arena').boundingBox();assert.ok(desktopStage&&Math.abs(desktopStage.width/desktopStage.height-9/16)<.01,'Portrait aspect');
  await page.screenshot({path:path.join(out,'desktop.png'),fullPage:true});
  const state=()=>page.locator('.state-badge').innerText();
  const intent=()=>page.getByTestId('last-intent').innerText();
  const shots=()=>page.getByTestId('shots').innerText();
  await page.getByRole('button',{name:'Quick swipe'}).click();await page.waitForFunction(()=>document.querySelector('.state-badge')?.textContent.trim()==='RELEASE');assert.equal(await intent(),'DASH');assert.equal(await shots(),'00');
+ assert.equal(await page.locator('.trace-overlay polyline').count(),2);
+ assert.equal(await page.locator('.trace-overlay polyline').nth(0).getAttribute('stroke'),'#101713');
+ assert.equal(await page.locator('.trace-overlay polyline').nth(1).getAttribute('stroke'),'#f4dfb0');
  await page.waitForFunction(()=>parseFloat(document.querySelector('[data-testid=speed]')?.textContent)>0);
  await page.getByRole('button',{name:'Hold & aim'}).click();await page.waitForFunction(()=>document.querySelector('[data-testid=shots]')?.textContent==='01');assert.equal(await intent(),'SHOT');
  await page.getByRole('button',{name:'Cancel test'}).click();await page.waitForFunction(()=>document.querySelector('.state-badge')?.textContent.trim()==='CANCEL');assert.equal(await intent(),'CANCEL');assert.equal(await shots(),'00');

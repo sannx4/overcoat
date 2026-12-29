@@ -10,7 +10,7 @@
 4. Save an actual before/after capture or quantitative result plus device, renderer, revision and unresolved issues. Never mark unmeasured results as verified.
 5. Commit the visual change with the day’s engineering work, or a separate descriptive visual commit. For external art, record permission/license.
 
-Days 001–010 are retrospective visual targets, not newly verified art checkboxes. Days 011–016 now have corresponding code changes; visual sign-off remains a separate checkbox. Later tasks are planned. No task is a promise of a completed feature. Rendering options depend on Godot renderer support, mobile budgets and actual hardware.
+Days 001–005 have code, reference scenes and automated checks in the visual update (see `docs/visual/IMPLEMENTATION_001_005.md`); rendered captures and physical-device sign-off remain pending. Days 006–010 are retrospective visual targets, not newly verified art checkboxes. Days 011–016 now have corresponding code changes; visual sign-off remains a separate checkbox. Later tasks are planned. No task is a promise of a completed feature. Rendering options depend on Godot renderer support, mobile budgets and actual hardware.
 
 ## Daily running log
 
