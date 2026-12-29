@@ -126,7 +126,10 @@ func _draw() -> void:
 	var pips := Visuals.pip_states(player.air_redirects_remaining, player.max_air_redirects)
 	for i in range(pips.size()):
 		var rect := Rect2(Vector2(text_x + i * 16 * scale, top.position.y + 136 * scale), Vector2(12,12)*scale)
-		draw_rect(rect, GOLD, pips[i], maxf(1.0,scale))
+		if pips[i]:
+			draw_rect(rect, GOLD)
+		else:
+			draw_rect(rect, GOLD, false, maxf(1.0,scale))
 		if not pips[i]:
 			draw_line(rect.position,rect.end,INK,maxf(1.0,scale),true)
 			draw_line(Vector2(rect.end.x,rect.position.y),Vector2(rect.position.x,rect.end.y),INK,maxf(1.0,scale),true)
