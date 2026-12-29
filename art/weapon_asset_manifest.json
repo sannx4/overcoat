@@ -1,0 +1,17 @@
+{
+  "long_glass": {
+    "parts": 36,
+    "triangles": 2344,
+    "uv_errors": 0
+  },
+  "iron_sight": {
+    "parts": 34,
+    "triangles": 2208,
+    "uv_errors": 0
+  },
+  "brass_heavy": {
+    "parts": 34,
+    "triangles": 2208,
+    "uv_errors": 0
+  }
+}

@@ -30,5 +30,5 @@ fov = 64.0
 near = 0.06
 
 [node name="ViewModelRoot" type="Node3D" parent="CameraRig/Pitch/Camera3D"]
-position = Vector3(0.28, -0.24, -0.5)
+position = Vector3(0.155, -0.19, -0.54)
 script = ExtResource("3_view")
