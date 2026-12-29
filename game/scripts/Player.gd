@@ -92,6 +92,7 @@ func _consume_dash() -> void:
 		velocity = Solver.apply_impulse(velocity, target, velocity_carry, max_dash_speed)
 		dash_remaining = max_dash_distance
 		last_move_result = "REDIRECT"
+		camera_rig.dash_feedback(target)
 		return
 	velocity = Solver.apply_impulse(velocity, target, velocity_carry, max_dash_speed)
 	# v = sqrt(2gh). No jump key: a valid grounded swipe launches the vault.
@@ -105,6 +106,7 @@ func _consume_dash() -> void:
 	dash_remaining = max_dash_distance
 	accepted_dashes += 1
 	last_move_result = "LEAP"
+	camera_rig.dash_feedback(target)
 
 func _physics_process(delta: float) -> void:
 	cooldown_remaining = maxf(0.0, cooldown_remaining - delta)
@@ -128,9 +130,12 @@ func _physics_process(delta: float) -> void:
 			landings += 1
 			air_redirects_remaining = max_air_redirects
 			wall_kicks_remaining = 1
+			var completed_flight := air_sequence_active
 			air_sequence_active = false
 			cooldown_remaining = 0.0
 			last_move_result = "LANDED"
+			if completed_flight:
+				camera_rig.landing_feedback()
 	elif not grounded:
 		# Falling from a platform also starts an airborne sequence.
 		air_sequence_active = true
@@ -182,6 +187,7 @@ func _try_wall_kick(incoming: Vector3) -> void:
 	wall_kicks += 1
 	_kick_cooldown_remaining = kick_cooldown
 	last_move_result = "WALL_KICK"
+	camera_rig.dash_feedback(reflected)
 
 func _limit_horizontal_travel(delta: float) -> void:
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
