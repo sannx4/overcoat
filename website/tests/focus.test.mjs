@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FocusView,FOCUS_PROFILES,ShotGate,aimDirection} from '../src/lib/focus.mjs';
 import {resolveRay} from '../src/lib/raycast.mjs';
+import {MovementModel} from '../src/lib/movement.mjs';
 test('camera feedback bounded and reduced motion cancels optional effects',()=>{
  const f=new FocusView();
  for(let i=0;i<100;i++){f.dash(i%2?1:-1);const s=f.step(1/60);assert.ok(Math.abs(s.bank)<=4*Math.PI/180);assert.ok(s.fov<=68);}
@@ -28,4 +29,14 @@ test('direction from unrolled aim, clear target, wall occlusion and miss',()=>{
  const blocked=resolveRay({id:2,origin:[2.7,1.48,5.5],direction:[0,0,-1]});assert.equal(blocked.kind,'WORLD');assert.equal(blocked.collider,'crate-2');
  const miss=resolveRay({id:3,origin:[0,3,0],direction:[0,1,0]});assert.equal(miss.kind,'MISS');assert.equal(miss.distance,100);
  assert.equal(resolveRay({id:4,origin:[0,0,0],direction:[0,0,0]}).kind,'INVALID');
+});
+
+test('browser drill movement then aim release respects clear and blocked fixtures',()=>{
+ for(const [x,kind] of [[0,'TARGET'],[2.7,'WORLD']]){
+  const m=new MovementModel();m.x=x;m.queueDash(0,-28,0);
+  for(let i=0;i<39;i++)m.step(1/60);
+  assert.equal(m.grounded,true);
+  const g=new ShotGate();g.arm();const cmd=g.release(650,[m.x,m.y+.62,m.z],aimDirection(0,0),'long_glass');
+  assert.equal(resolveRay(cmd).kind,kind);
+ }
 });

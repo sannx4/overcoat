@@ -11,7 +11,7 @@ function Invoke-GodotChecked {
     }
 }
 Invoke-GodotChecked -GodotArgs @("--headless", "--path", "game", "--editor", "--import", "--quit")
-foreach ($Test in @("bootstrap", "physics", "camera", "pointer", "gestures", "router", "dash", "leap", "redirect", "wall_kick", "comfort", "focus", "sensitivity", "scope", "shot_gate", "raycast")) {
+foreach ($Test in @("bootstrap", "physics", "camera", "pointer", "gestures", "router", "dash", "leap", "redirect", "wall_kick", "comfort", "focus", "sensitivity", "scope", "shot_gate", "raycast", "dressing")) {
     Invoke-GodotChecked -GodotArgs @("--headless", "--path", "game", "--script", "res://tests/test_$Test.gd")
 }
 Invoke-GodotChecked -GodotArgs @("--headless", "--path", "game", "--quit-after", "30")
@@ -19,6 +19,8 @@ Push-Location website
 try {
     npm test
     if ($LASTEXITCODE -ne 0) { throw "npm test failed" }
+    npm run test:components
+    if ($LASTEXITCODE -ne 0) { throw "Component render check failed" }
     npm run build
     if ($LASTEXITCODE -ne 0) { throw "npm build failed" }
 } finally { Pop-Location }
