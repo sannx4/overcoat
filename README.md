@@ -6,7 +6,7 @@
 
 An original, portrait-first 3D FPS set in a retro industrial noir world.
 
-**Pre-alpha · Build 0.16.0 · Days 001–016 / 500**
+**Pre-alpha · Build 0.21.0 · Days 001–021 / 500**
 
 [![Godot](https://img.shields.io/badge/Godot-4.8-478CBF?style=flat-square&logo=godotengine&logoColor=white)](https://godotengine.org/)
 [![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react)](https://react.dev/)
@@ -44,11 +44,11 @@ Damage is intended to depend on the fictional weapon and hit region: a head hit 
 
 The design also includes an original noir story campaign and a separate surreal comedy side mode.
 
-> These are product goals. The current native build implements movement, focus and practice-ray foundations, not the complete duel loop.
+> These are product goals. The current native build implements movement, focus, hit-region damage and a local practice round, not the complete duel loop.
 
 ## Current build
 
-| Subsystem | Implemented and verified through Day 016 |
+| Subsystem | Implemented through Day 021 |
 |---|---|
 | Native foundation | Portrait configuration, 60 Hz physics, bootstrap and collision layers |
 | First-person camera | Independent yaw and clamped pitch; separate view-model root |
@@ -58,10 +58,13 @@ The design also includes an original noir story campaign and a separate surreal 
 | Air redirects | Two configurable redirects per flight; cooldown and landing restoration |
 | Wall kick | One kick per airborne sequence on designated walls; blocked corners rejected |
 | Camera comfort | Bounded bank, FOV pulse, landing settle and reduced-motion setting |
-| Focus | Hold while moving, bottom-zone cancel, separate aim sensitivities, two sight presets |
+| Focus | Hold while moving, bottom-zone cancel, separate aim sensitivities, three selectable fictional weapon profiles |
 | Practice shots | One command per valid release, session-local ID and cooldown; local firing signal |
 | Raycast | World/target layers, exclusion of the local actor and viewmodel, occlusion and debug impacts |
-| Visual polish | Original practice targets, revised materials and 44 deterministic visual-only instances in four MultiMesh batches |
+| Hit regions | Independent head, torso and limb volumes; nearest hit with deterministic overlap priority |
+| Practice round | Resource-defined damage, one result per impact, clamped target health and timer with signal-driven HUD |
+| Viewmodel and loadout | Three fictional low-poly weapon placeholders, bounded recoil, equip/recovery and persisted selected ID |
+| Visual polish | Shape-coded gestures, actual direction guide, low-vault elevation/horizon indicator, charge pips and six group-derived brass edges |
 | Web gesture lab | Interactive Three.js arena, handedness, focus controls, guided drills and live telemetry; separate simplified collision model |
 
 The separate legacy browser prototype explores rival discovery and local duel concepts. It is not a native Godot export or a connected multiplayer service.
@@ -78,9 +81,9 @@ The separate legacy browser prototype explores rival discovery and local duel co
 | Slide into bottom 10% while aiming or cancel pointer | Exit aim without firing |
 | Contact a designated wall during a vault | Trigger one controlled wall kick when eligible |
 
-The default hold threshold is **200 ms**, with a **24 px** dead zone at the 540 px logical input width. Press `R` to reset or `Esc` to cancel in the development build. Use `M` to toggle reduced motion, `H` to switch the thumb guide, and `F` to switch sight presets in the native editor build. Native sensitivity and comfort values are also editable in the CameraRig Inspector. The browser lab exposes corresponding settings and simulations.
+The default hold threshold is **200 ms**, with a **24 px** dead zone at the 540 px logical input width. Press `R` to reset or `Esc` to cancel in the development build. Use `M` to toggle reduced motion, `H` to switch the thumb guide, and `F` (or tap the loadout label) to cycle the weapon in the native editor build. Native sensitivity and comfort values are also editable in the CameraRig Inspector. The browser lab exposes corresponding settings and simulations.
 
-**Practice shots resolve a ray and debug impact, not weapon damage.** There are no native opponents, ranked matches, networked combat, custom arena editor or published mobile application in this build.
+**Practice shots now resolve region-based damage to a single local 100-health target round.** There are no native opponents, ranked matches, networked combat, custom arena editor or published mobile application in this build.
 
 ## Architecture
 
@@ -174,18 +177,16 @@ Vercel configuration is included. Set the project root to `website`, install com
 
 ## Verification
 
-Results recorded for the **Day 016** milestone:
+Results recorded for the **Day 021 / Visual Day 010** milestone:
 
 | Check | Recorded result |
 |---|---|
-| Native scene import / launch | Passed headless |
-| Native gesture fixtures | 18/18 passed |
-| Native movement assertions (Days 007–010) | 75/75 passed |
-| Native focus / shot / occlusion / dressing | Seven new suites passed; zero failures |
-| Browser unit tests | 33/33 passed |
-| Browser component-tree render | Passed |
-| Production Vite build | Passed |
-| Browser integration smoke test | Extended; current execution blocked by Chromium process/socket restrictions. Day 010 passed on desktop/mobile. |
+| Native scene import / launch | Headless Godot import and smoke |
+| Native fixtures | 32 suites covering foundations, movement, aim, region damage, loadout and gesture visuals |
+| Browser unit tests | 35 Node tests; separate browser prototype |
+| Browser component-tree render | Component smoke |
+| Production Vite build | Production build |
+| Physical-device and rendered review | Pending; headless checks are not screenshots or mobile performance |
 
 ### Movement measurements
 
@@ -225,7 +226,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-See the [Day 016 verification report](docs/DAYS_011_016.md) and [historical Day 010 report](docs/TEST_REPORT.md).
+See the [Day 021 verification report](docs/DAYS_017_021.md) and [Day 016 verification report](docs/DAYS_011_016.md) and [historical Day 010 report](docs/TEST_REPORT.md).
 
 ## Repository layout
 
@@ -249,7 +250,7 @@ overcoat/
 └── README.md
 ```
 
-Build outputs, caches and archive-only Git history files are excluded from the tracked repository. See [safe update instructions](docs/UPDATE.md) when applying the Day 011–016 archive to an existing checkout.
+Build outputs, caches and archive-only Git history files are excluded from the tracked repository. See [safe update instructions](docs/UPDATE.md) when applying the Day 017–021 / Visual Day 006–010 archive to an existing checkout.
 
 ## Engineering roadmap
 
@@ -257,7 +258,7 @@ Build outputs, caches and archive-only Git history files are excluded from the t
 
 | Days | Planned milestone | Status |
 |---:|---|---|
-| 001–045 | Native gameplay and one-thumb combat | In progress (001–016 implemented) |
+| 001–045 | Native gameplay and one-thumb combat | In progress (001–021 implemented) |
 | 046–110 | Graphics, procedural environments and arena builder | Planned |
 | 111–155 | Original characters, rigging, animation and audio | Planned |
 | 156–185 | Mobile profiling and Android production foundation | Planned |
@@ -292,6 +293,8 @@ The goal is to demonstrate real engineering depth through reproducible workloads
 - [Days 001–006 — foundation](docs/DAYS_001_006.md)
 - [Days 007–010 — movement systems](docs/DAYS_007_010.md)
 - [Days 011–016 — camera, focus and practice rays](docs/DAYS_011_016.md)
+- [Days 017–021 — hit regions, practice round and loadout](docs/DAYS_017_021.md)
+- [Visual days 006–010 — gesture legibility](docs/visual/IMPLEMENTATION_006_010.md)
 - [500-day visual polish companion](docs/VISUAL_POLISH_500_DAYS.md)
 - [Historical Day 010 verification report](docs/TEST_REPORT.md)
 - [Toolchain and setup](docs/TOOLS.md)

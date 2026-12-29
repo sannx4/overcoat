@@ -1,29 +1,28 @@
-# Apply the Day 011–016 update without changing your permanent folder
+# Apply Engineering Days 017–021 + Visual Days 006–010
 
-Your existing Windows project is F:\overcoat and its GitHub remote is sannx4/overcoat. The archive has the project files directly at its root; there is no parent day-numbered directory.
+This is cumulative source through engineering day 021, visual day 010. The original project orientation is retained. Requires the earlier engineering Day 016 and visual Day 005 updates in your permanent checkout.
 
-For the existing Day 010 Git checkout, use the patch series instead of unpacking over tracked files. Confirm git status is clean and that the new professional README has been committed first. If it is not clean, stop and preserve your work before applying.
+## Recommended: individual commits on Windows CMD
 
-Windows CMD (replace the downloaded ZIP filename if necessary):
+Make sure your email is verified in your GitHub account. The ten daily patches and integration commit have the author identity provided by the project owner.
 
 ```cmd
 cd /d F:\overcoat
 git status
-tar -xf "%USERPROFILE%\Downloads\OVERCOAT_Update.zip" history/overcoat-011-016.mbox
-git am history\overcoat-011-016.mbox
-git log --oneline -12
-git status
+git config --local user.name "sanxx4"
+git config --local user.email "weekndbieberfan@gmail.com"
+tar -xf "%USERPROFILE%\Downloads\OVERCOAT_Days_017_021_Visual_006_010.zip" history/overcoat-017-021-visual-006-010.mbox
+git am history\overcoat-017-021-visual-006-010.mbox
+git log -11 --oneline
 cd website
 npm ci
-npm test
-npm run test:components
-npm run build
 cd ..
+powershell -ExecutionPolicy Bypass -File tools\verify.ps1
 git push origin main
 ```
 
-The mbox preserves six named daily commits plus integration/testing/documentation commits. It does not replace the existing .git directory or use a force push; Git creates new commit hashes in your already configured SHA-256 repository. If git am reports a conflict, stop and inspect the error rather than forcing it; git am --abort returns to the start of the attempted patch series.
+Only apply on a clean checkout. If the patch fails, run `git am --abort` and inspect the conflicting file; don't force or reset your own changes. The patch applies against source contents rather than earlier commit hashes, so rewritten author history is supported. No force-push needed for normal updates.
 
-A fresh installation can extract the whole ZIP into an empty directory, open game/project.godot or use npm ci in website/. The archive includes website/dist for serving through HTTP but generated output and history mbox are ignored by Git. For a fresh Git checkout, clone GitHub after the owner pushes the patch series. Do not initialize a new repo over an existing clone. Keep the original SHA-1 backup if it was created earlier.
+## Alternative: manual overlay / fresh installation
 
-No remote has been changed by preparing this archive. See the milestone verification report and rerun tests before pushing.
+Back up local changes. Extract into the existing root (not a new nested repository). Review git diff, stage and commit the changes yourself. Do not apply the mbox after copying the source. For fresh installation, extract to an empty folder and open game/project.godot. The website remains a separate lab. The included website/dist can be served over HTTP; run npm ci and npm run dev if editing.

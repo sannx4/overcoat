@@ -40,6 +40,21 @@ func _run() -> void:
 	state.apply_impact({"id":2,"kind":"TARGET","region":"LIMB","profile_id":"brass_heavy"})
 	if state.health != 25:
 		failures += 1
+	# Switching must not shorten the recovery assigned to an already accepted shot.
+	var gate = router.shot_gate
+	gate.arm()
+	if gate.release(1000,Vector3.ZERO,Vector3.FORWARD,"brass_heavy").is_empty():
+		failures += 1
+	gate.cooldown_ms = 240
+	gate.arm()
+	if not gate.release(1240,Vector3.ZERO,Vector3.FORWARD,"iron_sight").is_empty():
+		failures += 1
+	gate.arm()
+	if gate.release(1650,Vector3.ZERO,Vector3.FORWARD,"iron_sight").is_empty():
+		failures += 1
+	gate.arm()
+	if gate.release(1890,Vector3.ZERO,Vector3.FORWARD,"iron_sight").is_empty():
+		failures += 1
 	var config := ConfigFile.new()
 	if config.load(TEST_PATH) != OK or config.get_value("loadout","selected_id") != "brass_heavy":
 		failures += 1
