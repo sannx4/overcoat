@@ -1,6 +1,8 @@
 extends Node3D
 ## Gameplay yaw/pitch remain independent from camera-only comfort motion.
-@export var sensitivity := 0.0035
+@export_range(0.0005, 0.012, 0.0001) var sensitivity := 0.0035
+@export_range(0.0005, 0.012, 0.0001) var scoped_sensitivity := 0.0018
+@export_enum("Right", "Left") var preferred_hand := 0
 @export var pitch_limit_degrees := 80.0
 @export_group("Comfort")
 @export var reduced_motion := false
@@ -29,9 +31,11 @@ func _ready() -> void:
 func look_delta(delta_pixels: Vector2) -> void:
 	if not delta_pixels.is_finite():
 		return
-	yaw = wrapf(yaw - delta_pixels.x * sensitivity, -PI, PI)
+	var rate := scoped_sensitivity if aiming else sensitivity
+	# Handedness changes presentation only; never mirror the physical delta.
+	yaw = wrapf(yaw - delta_pixels.x * rate, -PI, PI)
 	var limit := deg_to_rad(pitch_limit_degrees)
-	pitch = clampf(pitch - delta_pixels.y * sensitivity, -limit, limit)
+	pitch = clampf(pitch - delta_pixels.y * rate, -limit, limit)
 	rotation.y = yaw
 	pitch_pivot.rotation.x = pitch
 
@@ -107,5 +111,8 @@ func _process(delta: float) -> void:
 	step_comfort(delta)
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
-		set_reduced_motion(not reduced_motion)
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_M:
+			set_reduced_motion(not reduced_motion)
+		elif event.physical_keycode == KEY_H:
+			preferred_hand = 1 - preferred_hand
