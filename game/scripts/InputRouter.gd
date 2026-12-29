@@ -5,6 +5,7 @@ const Gate = preload("res://scripts/ShotGate.gd")
 var shot_gate := Gate.new()
 @export_range(0, 2000, 10) var shot_cooldown_ms := 350
 var last_shot: Dictionary = {}
+var loadout_pointer := Recorder.NO_POINTER
 var recorder := Recorder.new()
 var machine := Machine.new()
 @export var dead_zone := 24.0
@@ -27,6 +28,9 @@ func _ready() -> void:
 	_update_cancel_zone()
 
 func _input(event: InputEvent) -> void:
+	if _route_loadout(event):
+		get_viewport().set_input_as_handled()
+		return
 	var now := Time.get_ticks_msec()
 	var accepted := false
 	if event is InputEventScreenTouch:
@@ -48,6 +52,46 @@ func _input(event: InputEvent) -> void:
 	if accepted:
 		_publish()
 		get_viewport().set_input_as_handled()
+
+func _route_loadout(event: InputEvent) -> bool:
+	# Pointer-owned HUD control: no press/release can leak into a swipe.
+	var hud := get_node_or_null("../Overlay/GestureHUD")
+	if hud == null:
+		return false
+	var id := Recorder.NO_POINTER
+	var point := Vector2.ZERO
+	var down := false
+	var up := false
+	var canceled := false
+	if event is InputEventScreenTouch:
+		id = event.index
+		point = event.position
+		down = event.pressed and not event.canceled
+		up = not event.pressed or event.canceled
+		canceled = event.canceled
+	elif event is InputEventScreenDrag:
+		id = event.index
+		point = event.position
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION:
+		id = Recorder.MOUSE_POINTER
+		point = event.position
+		down = event.pressed
+		up = not event.pressed
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+		id = Recorder.MOUSE_POINTER
+		point = event.position
+	if id == Recorder.NO_POINTER:
+		return false
+	if loadout_pointer != Recorder.NO_POINTER:
+		if up and loadout_pointer == id:
+			loadout_pointer = Recorder.NO_POINTER
+			if not canceled and hud.loadout_hit(point):
+				get_node("../Loadout").cycle()
+		return true
+	if down and recorder.active_id == Recorder.NO_POINTER and hud.loadout_hit(point):
+		loadout_pointer = id
+		return true
+	return false
 
 func _publish() -> void:
 	var sample: Dictionary = recorder.samples.back()
@@ -98,6 +142,7 @@ func reset_input() -> void:
 	last_shot = {}
 
 func cancel_active() -> void:
+	loadout_pointer = Recorder.NO_POINTER
 	if recorder.cancel(recorder.active_id, Time.get_ticks_msec()):
 		_publish()
 

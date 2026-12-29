@@ -10,6 +10,8 @@ const TouchTrace = preload("res://scripts/TouchTrace.gd")
 @onready var rig: Node3D = player.get_node("CameraRig")
 @onready var resolver: Node3D = get_node("../../ShotResolver")
 @onready var round_state: Node = get_node("../../RoundState")
+@onready var loadout: Node = get_node("../../Loadout")
+var loadout_name := "Long Glass"
 var round_health := 100
 var round_maximum := 100
 var round_seconds := 60
@@ -30,6 +32,21 @@ func _ready() -> void:
 	round_state.timer_changed.connect(_on_timer)
 	round_state.status_changed.connect(_on_status)
 	round_state.result_event.connect(_on_result)
+	_on_loadout(loadout.selected())
+	loadout.selection_changed.connect(_on_loadout)
+
+func _on_loadout(profile: Resource) -> void:
+	loadout_name = str(profile.display_name)
+	queue_redraw()
+
+func loadout_rect() -> Rect2:
+	var layout := Portrait.calculate(size, additional_safe_insets)
+	var top: Rect2 = layout.top
+	var scale: float = layout.scale
+	return Rect2(Vector2(top.end.x - 180 * scale, top.end.y - 46 * scale), Vector2(168, 42) * scale)
+
+func loadout_hit(point: Vector2) -> bool:
+	return not rig.aiming and loadout_rect().has_point(point)
 
 func _on_health(current: int, maximum: int) -> void:
 	round_health = current
@@ -89,7 +106,11 @@ func _draw() -> void:
 	var rec = router.recorder
 	draw_string(font, Vector2(text_x, top.position.y + 124 * scale), "%s  |  %s" % [router.machine.state, player.last_move_result], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
 	draw_string(font, Vector2(text_x, top.position.y + 148 * scale), "Redirect %d/%d    Kick %d/1" % [player.air_redirects_remaining, player.max_air_redirects, player.wall_kicks_remaining], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), GOLD)
-	draw_string(font, Vector2(text_x, top.position.y + 174 * scale), "Shots %d  |  %s" % [router.shot_gate.accepted, router.shot_gate.status], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
+	draw_string(font, Vector2(text_x, top.position.y + 174 * scale), "Shots %d | %s" % [router.shot_gate.accepted, router.shot_gate.status], HORIZONTAL_ALIGNMENT_LEFT, width - 176 * scale, maxi(10, roundi(14 * scale)), INK)
+	var button := loadout_rect()
+	draw_rect(button, Color("#33382e"))
+	draw_rect(button, GOLD, false, maxf(1.0, scale))
+	draw_string(font, button.position + Vector2(6, 27) * scale, "%s  ›" % loadout_name, HORIZONTAL_ALIGNMENT_CENTER, button.size.x - 12 * scale, maxi(10, roundi(15 * scale)), INK)
 	if show_frame_diagnostics and not rig.aiming:
 		draw_frame_diagnostics(safe, top.end.y + 6 * scale, scale)
 	if rig.aiming:

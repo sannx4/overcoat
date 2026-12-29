@@ -10,7 +10,7 @@ extends Node3D
 @export_range(0.0, 10.0) var max_fov_pulse := 4.0
 @export_range(0.0, 0.10) var max_landing_settle := 0.04
 @export_group("Scope")
-@export var focus_profiles: Array[Resource] = [preload("res://resources/focus/long_glass.tres"), preload("res://resources/focus/iron_sight.tres")]
+@export var focus_profiles: Array[Resource] = [preload("res://resources/focus/long_glass.tres"), preload("res://resources/focus/iron_sight.tres"), preload("res://resources/focus/brass_heavy.tres")]
 @export_range(1.0, 30.0) var scope_response := 16.0
 var profile_index := 0
 var focus_fov := 64.0
@@ -164,4 +164,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		elif event.physical_keycode == KEY_H:
 			preferred_hand = 1 - preferred_hand
 		elif event.physical_keycode == KEY_F and not focus_profiles.is_empty():
-			set_profile((profile_index + 1) % focus_profiles.size())
+			var loadout := get_node_or_null("../../Loadout")
+			if loadout != null:
+				loadout.cycle()
