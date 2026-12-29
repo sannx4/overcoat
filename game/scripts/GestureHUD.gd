@@ -1,6 +1,7 @@
 extends Control
 const Portrait = preload("res://scripts/PortraitLayout.gd")
 const Framing = preload("res://scripts/FrameDiagnostics.gd")
+const Visuals = preload("res://scripts/GestureVisuals.gd")
 const TouchTrace = preload("res://scripts/TouchTrace.gd")
 @export var show_frame_diagnostics := false
 ## Optional logical insets for devices with larger reserved edges (L,T,R,B).
@@ -104,7 +105,9 @@ func _draw() -> void:
 	draw_string(font, Vector2(text_x, top.position.y + 72 * scale), "TARGET %d / %d   |   %s" % [round_health, round_maximum, round_status], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
 	draw_string(font, Vector2(text_x, top.position.y + 99 * scale), round_result if not round_result.is_empty() else "Swipe • hold • release", HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(17 * scale)), GOLD)
 	var rec = router.recorder
-	draw_string(font, Vector2(text_x, top.position.y + 124 * scale), "%s  |  %s" % [router.machine.state, player.last_move_result], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
+	var gesture := Visuals.descriptor(router.machine.state)
+	Visuals.draw_icon(self, Vector2(text_x + 9 * scale, top.position.y + 117 * scale), 8 * scale, gesture.shape, gesture.color)
+	draw_string(font, Vector2(text_x + 24 * scale, top.position.y + 124 * scale), "%s  |  %s" % [gesture.label, player.last_move_result], HORIZONTAL_ALIGNMENT_LEFT, width - 24 * scale, maxi(10, roundi(16 * scale)), gesture.color)
 	draw_string(font, Vector2(text_x, top.position.y + 148 * scale), "Redirect %d/%d    Kick %d/1" % [player.air_redirects_remaining, player.max_air_redirects, player.wall_kicks_remaining], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), GOLD)
 	draw_string(font, Vector2(text_x, top.position.y + 174 * scale), "Shots %d | %s" % [router.shot_gate.accepted, router.shot_gate.status], HORIZONTAL_ALIGNMENT_LEFT, width - 176 * scale, maxi(10, roundi(14 * scale)), INK)
 	var button := loadout_rect()
@@ -116,14 +119,15 @@ func _draw() -> void:
 	if rig.aiming:
 		var gap := 5.0
 		for axis in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
-			draw_line(center + axis * gap, center + axis * 27, INK, 1.5, true)
-		draw_circle(center, 2, GOLD)
+			draw_line(center + axis * gap, center + axis * 27, Visuals.FOCUS, 1.5, true)
+		draw_circle(center, 2, Visuals.FOCUS)
 		var zone_y: float = h * router.cancel_zone_ratio
 		draw_rect(Rect2(0, zone_y, w, h - zone_y), Color(0.15, 0.045, 0.035, 0.91))
 		var cancel_label_y := minf(zone_y + 32 * scale, safe.end.y - 4 * scale)
 		if cancel_label_y < zone_y + 20 * scale:
 			draw_rect(Rect2(safe.position.x, cancel_label_y - 23 * scale, safe.size.x, 29 * scale), PANEL)
-		draw_string(font, Vector2(safe.position.x, cancel_label_y), "SLIDE DOWN TO CANCEL", HORIZONTAL_ALIGNMENT_CENTER, safe.size.x, maxi(10, roundi(18 * scale)), INK)
+		Visuals.draw_icon(self, Vector2(safe.position.x + 12 * scale, cancel_label_y - 7 * scale), 6 * scale, "cross", Visuals.CANCEL)
+		draw_string(font, Vector2(safe.position.x + 25 * scale, cancel_label_y), "SLIDE DOWN TO CANCEL", HORIZONTAL_ALIGNMENT_CENTER, safe.size.x - 50 * scale, maxi(10, roundi(18 * scale)), Visuals.CANCEL)
 	else:
 		draw_line(center - Vector2(9, 0), center + Vector2(9, 0), GOLD, 2.0)
 		draw_line(center - Vector2(0, 9), center + Vector2(0, 9), GOLD, 2.0)
