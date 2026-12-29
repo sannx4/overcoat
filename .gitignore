@@ -15,3 +15,5 @@ playwright-report/
 .DS_Store
 
 history/*.bundle
+
+history/*.mbox

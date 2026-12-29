@@ -6,7 +6,7 @@
 
 An original, portrait-first 3D FPS set in a retro industrial noir world.
 
-**Pre-alpha · Build 0.10.0 · Days 001–010 / 500**
+**Pre-alpha · Build 0.16.0 · Days 001–016 / 500**
 
 [![Godot](https://img.shields.io/badge/Godot-4.8-478CBF?style=flat-square&logo=godotengine&logoColor=white)](https://godotengine.org/)
 [![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react)](https://react.dev/)
@@ -44,11 +44,11 @@ Damage is intended to depend on the fictional weapon and hit region: a head hit 
 
 The design also includes an original noir story campaign and a separate surreal comedy side mode.
 
-> These are product goals. The current native build implements movement and input foundations, not the complete duel loop.
+> These are product goals. The current native build implements movement, focus and practice-ray foundations, not the complete duel loop.
 
 ## Current build
 
-| Subsystem | Implemented and verified through Day 010 |
+| Subsystem | Implemented and verified through Day 016 |
 |---|---|
 | Native foundation | Portrait configuration, 60 Hz physics, bootstrap and collision layers |
 | First-person camera | Independent yaw and clamped pitch; separate view-model root |
@@ -57,7 +57,12 @@ The design also includes an original noir story campaign and a separate surreal 
 | Acrobatic movement | Low ballistic vaults with gravity, damping and landing |
 | Air redirects | Two configurable redirects per flight; cooldown and landing restoration |
 | Wall kick | One kick per airborne sequence on designated walls; blocked corners rejected |
-| Web gesture lab | Interactive Three.js arena, left/right-hand preference, guided drills and live telemetry |
+| Camera comfort | Bounded bank, FOV pulse, landing settle and reduced-motion setting |
+| Focus | Hold while moving, bottom-zone cancel, separate aim sensitivities, two sight presets |
+| Practice shots | One command per valid release, session-local ID and cooldown; local firing signal |
+| Raycast | World/target layers, exclusion of the local actor and viewmodel, occlusion and debug impacts |
+| Visual polish | Original practice targets, revised materials and 44 deterministic visual-only instances in four MultiMesh batches |
+| Web gesture lab | Interactive Three.js arena, handedness, focus controls, guided drills and live telemetry; separate simplified collision model |
 
 The separate legacy browser prototype explores rival discovery and local duel concepts. It is not a native Godot export or a connected multiplayer service.
 
@@ -69,13 +74,13 @@ The separate legacy browser prototype explores rival discovery and local duel co
 | New swipe while airborne | Redirect horizontal movement; two charges per flight |
 | Swipe, then pause without lifting | Enter aim state after the hold threshold |
 | Drag while aiming | Adjust the first-person camera |
-| Release while aiming | Emit a shot intent |
-| Cancel the active gesture | Suppress the shot intent |
+| Release while aiming | Emit one valid practice shot command; cooldown applies |
+| Slide into bottom 10% while aiming or cancel pointer | Exit aim without firing |
 | Contact a designated wall during a vault | Trigger one controlled wall kick when eligible |
 
-The default hold threshold is **200 ms**, with a **24 px** dead zone at the 540 px logical input width. Press `R` to reset or `Esc` to cancel in the development build. The browser lab also includes on-screen simulations.
+The default hold threshold is **200 ms**, with a **24 px** dead zone at the 540 px logical input width. Press `R` to reset or `Esc` to cancel in the development build. Use `M` to toggle reduced motion, `H` to switch the thumb guide, and `F` to switch sight presets in the native editor build. Native sensitivity and comfort values are also editable in the CameraRig Inspector. The browser lab exposes corresponding settings and simulations.
 
-**Shot intent is not yet weapon firing or damage.** There are no native opponents, ranked matches, networked combat, custom arena editor or published mobile application in this build.
+**Practice shots resolve a ray and debug impact, not weapon damage.** There are no native opponents, ranked matches, networked combat, custom arena editor or published mobile application in this build.
 
 ## Architecture
 
@@ -95,10 +100,10 @@ Gesture state machine
      |                                v
      |                       Fixed-step simulation
      |                                |
-     +---- Aim / release ----------> Camera + shot intent
+     +---- Aim / release ----------> Camera + shot command
                                       |
                                       v
-                              HUD / live telemetry
+                      Raycast + HUD / live telemetry
 ```
 
 ### Technology stack
@@ -140,7 +145,7 @@ If you already downloaded the project into your permanent development directory,
 3. Select **Import & Edit**, then press **F5**.
 4. Wait for the player to land. Swipe to vault and use additional swipes to redirect in the air.
 
-Swipe toward the designated brass practice wall to exercise the wall-kick logic. Desktop debugging also supports `I`, `J`, `K` and `L` for camera movement.
+Swipe toward the designated brass practice wall to exercise the wall-kick logic. Hold your thumb after a swipe to enter focus, drag to aim, then release to fire a practice ray. Slide into the bottom zone while focused to cancel. Native desktop debugging supports `I/J/K/L` for camera movement, `M` for reduced motion, `H` for the hand guide and `F` for the next sight profile.
 
 ### Interactive web lab
 
@@ -154,7 +159,7 @@ npm run dev
 
 Open the URL shown in the terminal, usually **http://127.0.0.1:5173**.
 
-Try Quick swipe, Hold & aim, Cancel test, Redirect drill and Wall kick drill. The lab displays gesture transitions, pointer displacement, speed, altitude, remaining charges and rejected redirects. The earlier feed experiment is available via **Legacy demo**.
+Try Quick swipe, Hold & aim, Cancel test, Redirect drill, Wall kick drill, Clear ray and Blocked ray. The lab displays movement, pointer traces, shot command IDs and impact results. The browser uses a simplified 3D box ray model, not the native Godot collision engine. The earlier feed experiment is available via **Legacy demo**.
 
 ### Production website build
 
@@ -169,16 +174,18 @@ Vercel configuration is included. Set the project root to `website`, install com
 
 ## Verification
 
-Results recorded for the **Day 010** milestone:
+Results recorded for the **Day 016** milestone:
 
 | Check | Recorded result |
 |---|---|
 | Native scene import / launch | Passed headless |
-| Native gesture fixtures | 15/15 passed |
+| Native gesture fixtures | 18/18 passed |
 | Native movement assertions (Days 007–010) | 75/75 passed |
-| Browser unit tests | 23/23 passed |
+| Native focus / shot / occlusion / dressing | Seven new suites passed; zero failures |
+| Browser unit tests | 33/33 passed |
+| Browser component-tree render | Passed |
 | Production Vite build | Passed |
-| Browser integration smoke test | Passed at desktop 1440 px and mobile 390 / 320 px |
+| Browser integration smoke test | Extended; current execution blocked by Chromium process/socket restrictions. Day 010 passed on desktop/mobile. |
 
 ### Movement measurements
 
@@ -218,7 +225,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-See the [verification report](docs/TEST_REPORT.md) for test coverage, measurements and limitations.
+See the [Day 016 verification report](docs/DAYS_011_016.md) and [historical Day 010 report](docs/TEST_REPORT.md).
 
 ## Repository layout
 
@@ -226,7 +233,8 @@ See the [verification report](docs/TEST_REPORT.md) for test coverage, measuremen
 overcoat/
 ├── game/
 │   ├── scenes/           # Main arena and player
-│   ├── scripts/          # Input, camera, physics and movement
+│   ├── scripts/          # Input, camera, movement and practice rays
+│   ├── resources/        # Focus profile data
 │   ├── tests/            # Native regression tests and fixtures
 │   └── project.godot
 ├── website/
@@ -241,15 +249,15 @@ overcoat/
 └── README.md
 ```
 
-Build outputs, caches and the offline Git bundle included in downloadable archives are excluded from the tracked repository.
+Build outputs, caches and archive-only Git history files are excluded from the tracked repository. See [safe update instructions](docs/UPDATE.md) when applying the Day 011–016 archive to an existing checkout.
 
 ## Engineering roadmap
 
-**10 / 500 planned development days recorded.** This is the schedule checkpoint, not a percentage estimate of total game completion.
+**16 / 500 planned development days recorded.** This is the schedule checkpoint, not a percentage estimate of total game completion.
 
 | Days | Planned milestone | Status |
 |---:|---|---|
-| 001–045 | Native gameplay and one-thumb combat | In progress (001–010 implemented) |
+| 001–045 | Native gameplay and one-thumb combat | In progress (001–016 implemented) |
 | 046–110 | Graphics, procedural environments and arena builder | Planned |
 | 111–155 | Original characters, rigging, animation and audio | Planned |
 | 156–185 | Mobile profiling and Android production foundation | Planned |
@@ -264,7 +272,9 @@ Build outputs, caches and the offline Git bundle included in downloadable archiv
 
 The target is an original low-poly industrial world enhanced with procedural GPU instancing, physically based materials, selective planar reflections, emissive bloom, volumetric lighting or mobile-friendly approximations, and cinematic color grading.
 
-Visual features will be introduced according to device-tier profiling rather than assuming desktop effects will run well on phones. These advanced effects are not yet delivered in the native graybox scene.
+Visual features will be introduced according to device-tier profiling rather than assuming desktop effects will run well on phones. The native graybox now has a modest visual-only instancing pass and material tuning; final PBR textures, planar reflections, emissive bloom, volumetric effects and cinematic grading are still future work.
+
+The [500-day visual polish companion](docs/VISUAL_POLISH_500_DAYS.md) adds one focused visual task per engineering day, with a before/after evidence rule and performance checks.
 
 ### Multiplayer and systems direction
 
@@ -281,7 +291,9 @@ The goal is to demonstrate real engineering depth through reproducible workloads
 
 - [Days 001–006 — foundation](docs/DAYS_001_006.md)
 - [Days 007–010 — movement systems](docs/DAYS_007_010.md)
-- [Verification report](docs/TEST_REPORT.md)
+- [Days 011–016 — camera, focus and practice rays](docs/DAYS_011_016.md)
+- [500-day visual polish companion](docs/VISUAL_POLISH_500_DAYS.md)
+- [Historical Day 010 verification report](docs/TEST_REPORT.md)
 - [Toolchain and setup](docs/TOOLS.md)
 - [Third-party code and asset notices](website/THIRD_PARTY.md)
 
