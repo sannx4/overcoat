@@ -1,4 +1,7 @@
 extends Control
+const Portrait = preload("res://scripts/PortraitLayout.gd")
+## Optional logical insets for devices with larger reserved edges (L,T,R,B).
+@export var additional_safe_insets := Vector4.ZERO
 @onready var router: Node = get_node("../../InputRouter")
 @onready var player: CharacterBody3D = get_node("../../Player")
 @onready var rig: Node3D = player.get_node("CameraRig")
@@ -16,25 +19,32 @@ func _draw() -> void:
 		return
 	var w := size.x
 	var h := size.y
-	var center := Vector2(w / 2, h / 2)
+	var layout := Portrait.calculate(size, additional_safe_insets)
+	var safe: Rect2 = layout.safe
+	var top: Rect2 = layout.top
+	var bottom: Rect2 = layout.bottom
+	var scale: float = layout.scale
+	var center: Vector2 = layout.center
+	var text_x := top.position.x + 12 * scale
+	var width := top.size.x - 24 * scale
 	if rig.scope_mask_visible():
 		draw_scope(center, minf(w,h) * 0.40)
-	draw_rect(Rect2(16, 16, w - 32, 304), PANEL)
-	draw_string(font, Vector2(32, 48), "OVERCOAT  /  FOCUS LAB", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, GOLD)
+	draw_rect(top, PANEL)
+	draw_string(font, Vector2(text_x, top.position.y + 27 * scale), "OVERCOAT  /  FOCUS LAB", HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(23 * scale)), GOLD)
 	var rec = router.recorder
 	var pointer_text := "none" if rec.active_id == rec.NO_POINTER else str(rec.active_id)
-	draw_string(font, Vector2(32, 78), "Pointer: %s   |   %s" % [pointer_text, "grounded" if player.grounded else "airborne"], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
-	draw_string(font, Vector2(32, 109), "State: %s" % router.machine.state, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
-	draw_string(font, Vector2(32, 140), "Air redirects: %d / %d  |  %s" % [player.air_redirects_remaining, player.max_air_redirects, player.last_move_result], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, GOLD)
-	draw_string(font, Vector2(32, 169), "Wall kick: %d / 1  |  Total %d" % [player.wall_kicks_remaining, player.wall_kicks], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, GOLD)
+	draw_string(font, Vector2(text_x, top.position.y + 55 * scale), "Pointer: %s   |   %s" % [pointer_text, "grounded" if player.grounded else "airborne"], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(19 * scale)), INK)
+	draw_string(font, Vector2(text_x, top.position.y + 82 * scale), "State: %s" % router.machine.state, HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(18 * scale)), INK)
+	draw_string(font, Vector2(text_x, top.position.y + 109 * scale), "Air redirects: %d / %d  |  %s" % [player.air_redirects_remaining, player.max_air_redirects, player.last_move_result], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(17 * scale)), GOLD)
+	draw_string(font, Vector2(text_x, top.position.y + 136 * scale), "Wall kick: %d / 1  |  Total %d" % [player.wall_kicks_remaining, player.wall_kicks], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(17 * scale)), GOLD)
 	var flat_speed := Vector2(player.velocity.x, player.velocity.z).length()
-	draw_string(font, Vector2(32, 198), "Speed %.1f m/s   •   Swipe / hold / aim" % flat_speed, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, INK)
+	draw_string(font, Vector2(text_x, top.position.y + 163 * scale), "Speed %.1f m/s   •   Swipe / hold / aim" % flat_speed, HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(17 * scale)), INK)
 	var profile: Resource = rig.profile()
 	var name_text := str(profile.display_name) if profile != null else "Default"
-	draw_string(font, Vector2(32, 226), "%s  |  FOV %.1f  |  %s" % [name_text, rig.camera.fov, "Low motion" if rig.reduced_motion else "Motion"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INK)
-	draw_string(font, Vector2(32, 254), "Shots %d  |  %s" % [router.shot_gate.accepted, router.shot_gate.status], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, GOLD)
+	draw_string(font, Vector2(text_x, top.position.y + 190 * scale), "%s  |  FOV %.1f  |  %s" % [name_text, rig.camera.fov, "Low motion" if rig.reduced_motion else "Motion"], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
+	draw_string(font, Vector2(text_x, top.position.y + 217 * scale), "Shots %d  |  %s" % [router.shot_gate.accepted, router.shot_gate.status], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), GOLD)
 	var hit: Dictionary = resolver.last_result
-	draw_string(font, Vector2(32, 280), "Impact: %s" % ("—" if hit.is_empty() else "%s  %.1f m" % [hit.kind, hit.distance]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INK)
+	draw_string(font, Vector2(text_x, top.position.y + 244 * scale), "Impact: %s" % ("—" if hit.is_empty() else "%s  %.1f m" % [hit.kind, hit.distance]), HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
 	if rig.aiming:
 		var gap := 5.0
 		for axis in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
@@ -42,11 +52,11 @@ func _draw() -> void:
 		draw_circle(center, 2, GOLD)
 		var zone_y: float = h * router.cancel_zone_ratio
 		draw_rect(Rect2(0, zone_y, w, h - zone_y), Color(0.15, 0.045, 0.035, 0.91))
-		draw_string(font, Vector2(0, zone_y + 32), "SLIDE DOWN TO CANCEL", HORIZONTAL_ALIGNMENT_CENTER, w, 18, INK)
+		draw_string(font, Vector2(safe.position.x, minf(zone_y + 32 * scale, h - 12 * scale)), "SLIDE DOWN TO CANCEL", HORIZONTAL_ALIGNMENT_CENTER, safe.size.x, maxi(10, roundi(18 * scale)), INK)
 	else:
 		draw_line(center - Vector2(9, 0), center + Vector2(9, 0), GOLD, 2.0)
 		draw_line(center - Vector2(0, 9), center + Vector2(0, 9), GOLD, 2.0)
-		var hint_x := 42.0 if rig.preferred_hand == 1 else w - 42.0
+		var hint_x := safe.position.x + 28 * scale if rig.preferred_hand == 1 else safe.end.x - 28 * scale
 		draw_circle(Vector2(hint_x, h * 0.76), 23, Color(0.7, 0.6, 0.4, 0.15), true)
 		draw_arc(Vector2(hint_x, h * 0.76), 23, 0, TAU, 36, GOLD, 1.0, true)
 	if not rec.samples.is_empty() and not rig.aiming:
@@ -58,9 +68,9 @@ func _draw() -> void:
 		draw_circle(points[0], 6.0, INK)
 		draw_circle(points[-1], 8.0, GOLD)
 		var last: Dictionary = rec.samples.back()
-		draw_rect(Rect2(16, h - 112, w - 32, 96), PANEL)
-		draw_string(font, Vector2(32, h - 77), "%s   •   %d ms" % [router.machine.actions.back().type if not router.machine.actions.is_empty() else last.phase.to_upper(), last.time - rec.started_at], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
-		draw_string(font, Vector2(32, h - 45), "Distance %.1f px   |   Samples %d" % [last.displacement.length(), rec.samples.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
+		draw_rect(bottom, PANEL)
+		draw_string(font, Vector2(text_x, bottom.position.y + 30 * scale), "%s   •   %d ms" % [router.machine.actions.back().type if not router.machine.actions.is_empty() else last.phase.to_upper(), last.time - rec.started_at], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(20 * scale)), GOLD)
+		draw_string(font, Vector2(text_x, bottom.position.y + 59 * scale), "Distance %.1f px   |   Samples %d" % [last.displacement.length(), rec.samples.size()], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(18 * scale)), INK)
 
 func draw_scope(center: Vector2, radius: float) -> void:
 	# Draw a circular opening on the SAME camera. A bounded ring of convex
