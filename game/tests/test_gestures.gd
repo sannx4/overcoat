@@ -5,6 +5,7 @@ func _initialize() -> void:
 	var failures := 0
 	for fixture: Dictionary in fixtures:
 		var m := Machine.new()
+		m.cancel_zone_y = float(fixture.get("cancel_zone_y", INF))
 		for e: Array in fixture.events:
 			var id := int(e[1])
 			var p := Vector2(float(e[2]), float(e[3]))

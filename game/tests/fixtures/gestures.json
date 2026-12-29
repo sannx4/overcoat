@@ -13,5 +13,8 @@
   {"name":"mouse fallback","events":[["down",-1,0,0,0],["move",-1,-40,-40,10],["tick",0,0,0,251],["up",-1,-40,-40,280]],"expect":["DASH","AIM_ENTER","SHOT"],"state":"RELEASE"},
   {"name":"release motion crosses zone","events":[["down",1,0,0,0],["up",1,44,0,300]],"expect":["DASH"],"state":"RELEASE"},
   {"name":"pointer reused after cancel","events":[["down",1,0,0,0],["cancel",1,0,0,10],["down",1,0,0,20],["move",1,30,0,30],["up",1,30,0,50]],"expect":["DASH"],"state":"RELEASE"},
-  {"name":"nonmonotonic timestamp cannot accelerate hold","events":[["down",1,0,0,100],["move",1,40,0,120],["move",1,46,0,110],["tick",0,0,0,319],["up",1,46,0,319]],"expect":["DASH"],"state":"RELEASE"}
+  {"name":"nonmonotonic timestamp cannot accelerate hold","events":[["down",1,0,0,100],["move",1,40,0,120],["move",1,46,0,110],["tick",0,0,0,319],["up",1,46,0,319]],"expect":["DASH"],"state":"RELEASE"},
+  {"name":"bottom zone crosses while focused","cancel_zone_y":864,"events":[["down",1,270,730,0],["move",1,270,680,20],["tick",0,0,0,220],["move",1,270,870,250],["up",1,270,875,270]],"expect":["DASH","AIM_ENTER","CANCEL"],"state":"CANCEL"},
+  {"name":"bottom zone release crosses directly","cancel_zone_y":864,"events":[["down",1,270,730,0],["move",1,270,680,20],["tick",0,0,0,220],["up",1,270,870,250]],"expect":["DASH","AIM_ENTER","CANCEL"],"state":"CANCEL"},
+  {"name":"bottom grip remains usable","cancel_zone_y":864,"events":[["down",1,270,905,0],["move",1,320,905,20],["tick",0,0,0,220],["move",1,325,915,250],["up",1,325,915,260]],"expect":["DASH","AIM_ENTER","AIM_DELTA","SHOT"],"state":"RELEASE"}
 ]

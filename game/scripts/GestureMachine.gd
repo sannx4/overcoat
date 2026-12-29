@@ -7,6 +7,8 @@ const NONE := -999
 var dead_zone := 24.0
 var hold_ms := 200
 var stationary_slop := 4.0
+# Set by the viewport adapter; pure fixtures default to no zone.
+var cancel_zone_y := INF
 var state := "IDLE"
 var active_id := NONE
 var origin := Vector2.ZERO
@@ -56,7 +58,13 @@ func move(id: int, point: Vector2, now: int) -> bool:
 		return false
 	last_at = maxi(last_at, now)
 	var delta := point - last
+	var previous := last
 	last = point
+	# Entering the bottom zone while already focused cancels. Starting there
+	# is allowed, so normal one-thumb grips do not immediately cancel.
+	if state == "AIM" and previous.y < cancel_zone_y and point.y >= cancel_zone_y:
+		cancel(id, last_at)
+		return true
 	if state == "TRACKING" and (point - origin).length() >= dead_zone:
 		anchor = point
 		stable_since = last_at
@@ -85,6 +93,8 @@ func release(id: int, point: Vector2, now: int) -> bool:
 		return false
 	# A final release location counts as movement, not as stationary time.
 	move(id, point, now)
+	if active_id == NONE:
+		return true
 	if state == "AIM":
 		_action("SHOT")
 	_state("RELEASE")

@@ -11,6 +11,7 @@ extends Node3D
 @onready var camera: Camera3D = $Pitch/Camera3D
 var yaw: float = 0.0
 var pitch: float = 0.0
+var aiming := false
 var bank := 0.0
 var pulse := 0.0
 var settle := 0.0
@@ -34,7 +35,13 @@ func look_delta(delta_pixels: Vector2) -> void:
 	rotation.y = yaw
 	pitch_pivot.rotation.x = pitch
 
+func set_aiming(value: bool) -> void:
+	aiming = value
+	if aiming:
+		clear_comfort()
+
 func reset_look() -> void:
+	aiming = false
 	yaw = 0.0
 	pitch = 0.0
 	rotation.y = 0.0
@@ -47,7 +54,7 @@ func camera_relative_direction(input: Vector2) -> Vector3:
 	return flat.normalized() if flat.length_squared() > 0.0 else Vector3.ZERO
 
 func dash_feedback(world_direction: Vector3) -> void:
-	if reduced_motion:
+	if reduced_motion or aiming:
 		return
 	var local := global_transform.basis.inverse() * world_direction.normalized()
 	# Replace targets, never accumulate impulses on successive dashes.
@@ -55,7 +62,7 @@ func dash_feedback(world_direction: Vector3) -> void:
 	_pulse_target = max_fov_pulse
 
 func landing_feedback() -> void:
-	if not reduced_motion:
+	if not reduced_motion and not aiming:
 		_settle_target = -max_landing_settle
 
 func clear_comfort() -> void:
@@ -79,7 +86,7 @@ func apply_visual() -> void:
 	camera.fov = _base_fov + pulse
 
 func step_comfort(delta: float) -> void:
-	if reduced_motion:
+	if reduced_motion or aiming:
 		clear_comfort()
 		return
 	var dt := clampf(delta, 0.0, 0.1)

@@ -6,6 +6,7 @@ var machine := Machine.new()
 @export var dead_zone := 24.0
 @export var hold_ms := 200
 @export var stationary_slop := 4.0
+@export_range(0.75, 0.98, 0.01) var cancel_zone_ratio := 0.90
 @onready var camera_rig: Node3D = get_node("../Player/CameraRig")
 @onready var player: CharacterBody3D = get_node("../Player")
 signal recorded(sample: Dictionary)
@@ -15,6 +16,9 @@ func _ready() -> void:
 	Bootstrap.reset_requested.connect(reset_input)
 	machine.configure(dead_zone, hold_ms, stationary_slop)
 	machine.action_emitted.connect(_on_action)
+	machine.state_changed.connect(_on_state)
+	get_viewport().size_changed.connect(_update_cancel_zone)
+	_update_cancel_zone()
 
 func _input(event: InputEvent) -> void:
 	var now := Time.get_ticks_msec()
@@ -47,6 +51,15 @@ func _publish() -> void:
 		"up": machine.release(sample.id, sample.position, sample.time)
 		"cancel": machine.cancel(sample.id, sample.time)
 	recorded.emit(sample)
+	if machine.state == "CANCEL" and recorder.active_id != Recorder.NO_POINTER:
+		if recorder.cancel(recorder.active_id, sample.time):
+			recorded.emit(recorder.samples.back())
+
+func _update_cancel_zone() -> void:
+	machine.cancel_zone_y = get_viewport().get_visible_rect().size.y * cancel_zone_ratio
+
+func _on_state(next: String) -> void:
+	camera_rig.set_aiming(next == "AIM")
 
 func _process(_delta: float) -> void:
 	machine.advance(Time.get_ticks_msec())
