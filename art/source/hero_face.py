@@ -7,12 +7,12 @@ def model_face():
     mesh("Sculpted nose bridge",vs,[(0,1,4),(0,4,2),(1,3,4),(2,4,5),(3,6,4),(5,4,7),(4,6,7),(5,7,6)],"skin_shadow","head")
     for side,label in [(-1,"L"),(1,"R")]:
         x=side*.061
-        ellipsoid("Eye socket "+label,(x,-.0985,1.689),(.045,.017,.018),"skin_shadow","head",10,5)
-        ellipsoid("Eye ivory "+label,(x,-.111,1.688),(.029,.010,.009),"ivory","head",10,5)
-        ellipsoid("Dark iris "+label,(x-side*.002,-.120,1.688),(.009,.004,.009),"hair","head",8,5)
-        tube("Furrowed eyebrow "+label,[(side*.024,-.113,1.706),(side*.062,-.113,1.716),(side*.094,-.098,1.712)],[(.006,.005),(.008,.005),(.004,.004)],"hair","head",7)
-        ellipsoid("Ear "+label,(side*.137,.003,1.657),(.029,.032,.05),"skin","head",10,6)
-        ellipsoid("Ear recess "+label,(side*.156,-.018,1.656),(.011,.012,.029),"skin_shadow","head",8,5)
+        ellipsoid("Eye socket "+label,(x,-.0985,1.689),(.038,.011,.014),"skin_shadow","head",10,5)
+        ellipsoid("Eye ivory "+label,(x,-.106,1.688),(.025,.006,.0045),"ivory","head",10,5)
+        ellipsoid("Dark iris "+label,(x-side*.002,-.112,1.688),(.006,.003,.005),"hair","head",8,5)
+        tube("Furrowed eyebrow "+label,[(side*.024,-.113,1.700),(side*.062,-.111,1.710),(side*.094,-.091,1.707)],[(.006,.005),(.008,.005),(.004,.004)],"hair","head",7)
+        ellipsoid("Ear "+label,(side*.137,.003,1.657),(.021,.028,.044),"skin","head",10,6)
+        ellipsoid("Ear recess "+label,(side*.156,-.018,1.656),(.008,.009,.025),"skin_shadow","head",8,5)
     tube("Firm mouth",[(-.043,-.097,1.596),(-.019,-.112,1.601),(0,-.116,1.599),(.019,-.112,1.601),(.043,-.097,1.596)],[(.003,.004),(.004,.004),(.004,.004),(.004,.004),(.003,.004)],"lip","head",6)
     # Hairline rises in front, falls around ears and behind; original swept crop.
     def hairfold(k,a):

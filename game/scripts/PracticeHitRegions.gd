@@ -1,12 +1,14 @@
 extends Node3D
-## Abstract practice mannequin: independent hit volumes and presentation meshes.
+## Original hero skin is independent of hit volumes.
+const HERO = preload("res://assets/characters/anonymous_hero.glb")
+const HERO_ORIGIN_Y := 1.16
 const REGIONS := [
 	["HEAD", "Head", Vector3(0, .53, 0), Vector3(.34, .36, .18), 3],
 	["TORSO", "Torso", Vector3(0, 0, 0), Vector3(.52, .72, .18), 2],
 	["LIMB", "LeftArm", Vector3(-.38, -.04, 0), Vector3(.26, .70, .18), 1],
 	["LIMB", "RightArm", Vector3(.38, -.04, 0), Vector3(.26, .70, .18), 1],
-	["LIMB", "LeftLeg", Vector3(-.135, -.59, 0), Vector3(.25, .52, .18), 1],
-	["LIMB", "RightLeg", Vector3(.135, -.59, 0), Vector3(.25, .52, .18), 1],
+	["LIMB", "LeftLeg", Vector3(-.135, -.73, 0), Vector3(.25, .82, .18), 1],
+	["LIMB", "RightLeg", Vector3(.135, -.73, 0), Vector3(.25, .82, .18), 1],
 ]
 func _ready() -> void:
 	for definition in REGIONS:
@@ -26,14 +28,8 @@ func _ready() -> void:
 		collision.shape = box
 		region.add_child(collision)
 		add_child(region)
-		var mesh := BoxMesh.new()
-		mesh.size = definition[3] - Vector3(.015, .015, .01)
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color("ac864e") if definition[0] != "LIMB" else Color("635a45")
-		mat.metallic = .25
-		mat.roughness = .65
-		mesh.material = mat
-		var visual := MeshInstance3D.new()
-		visual.name = "Panel"
-		visual.mesh = mesh
-		region.add_child(visual)
+	# The imported original mesh is art only; never derive a collider from it.
+	var visual := HERO.instantiate() as Node3D
+	visual.name = "HeroVisual"
+	visual.position.y = -HERO_ORIGIN_Y
+	add_child(visual)
