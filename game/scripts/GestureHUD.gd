@@ -9,10 +9,50 @@ const TouchTrace = preload("res://scripts/TouchTrace.gd")
 @onready var player: CharacterBody3D = get_node("../../Player")
 @onready var rig: Node3D = player.get_node("CameraRig")
 @onready var resolver: Node3D = get_node("../../ShotResolver")
+@onready var round_state: Node = get_node("../../RoundState")
+var round_health := 100
+var round_maximum := 100
+var round_seconds := 60
+var round_status := "ACTIVE"
+var round_result := ""
+var result_updates := 0
 var font: Font = ThemeDB.fallback_font
 const INK := Color("#e5e1cf")
 const GOLD := Color("#d4ad72")
 const PANEL := Color(0.06, 0.08, 0.07, 0.88)
+
+func _ready() -> void:
+	# Read the initial snapshot once; subsequent round changes are signals.
+	_on_health(round_state.health, round_state.max_health)
+	_on_timer(round_state.seconds_left)
+	_on_status(round_state.status)
+	round_state.health_changed.connect(_on_health)
+	round_state.timer_changed.connect(_on_timer)
+	round_state.status_changed.connect(_on_status)
+	round_state.result_event.connect(_on_result)
+
+func _on_health(current: int, maximum: int) -> void:
+	round_health = current
+	round_maximum = maximum
+	queue_redraw()
+
+func _on_timer(seconds: int) -> void:
+	round_seconds = seconds
+	queue_redraw()
+
+func _on_status(status: String) -> void:
+	round_status = status
+	if status == "ACTIVE":
+		round_result = ""
+	queue_redraw()
+
+func _on_result(result: Dictionary) -> void:
+	result_updates += 1
+	if result.damage > 0:
+		round_result = "%s  −%d" % [result.region, result.damage]
+	else:
+		round_result = str(result.kind)
+	queue_redraw()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V:
@@ -37,21 +77,19 @@ func _draw() -> void:
 	if rig.scope_mask_visible():
 		draw_scope(center, minf(w,h) * 0.40)
 	draw_rect(top, PANEL)
-	draw_string(font, Vector2(text_x, top.position.y + 27 * scale), "OVERCOAT  /  FOCUS LAB", HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(23 * scale)), GOLD)
+	draw_string(font, Vector2(text_x, top.position.y + 25 * scale), "PRACTICE ROUND", HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(18 * scale)), GOLD)
+	var timer_text := "%02d:%02d" % [round_seconds / 60, round_seconds % 60]
+	draw_string(font, Vector2(text_x, top.position.y + 25 * scale), timer_text, HORIZONTAL_ALIGNMENT_RIGHT, width, maxi(10, roundi(20 * scale)), INK)
+	var hp_rect := Rect2(Vector2(text_x, top.position.y + 38 * scale), Vector2(width, 13 * scale))
+	draw_rect(hp_rect, Color("#353b35"))
+	draw_rect(Rect2(hp_rect.position, Vector2(hp_rect.size.x * float(round_health) / maxf(1.0, round_maximum), hp_rect.size.y)), GOLD)
+	draw_rect(hp_rect, INK, false, maxf(1.0, scale))
+	draw_string(font, Vector2(text_x, top.position.y + 72 * scale), "TARGET %d / %d   |   %s" % [round_health, round_maximum, round_status], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
+	draw_string(font, Vector2(text_x, top.position.y + 99 * scale), round_result if not round_result.is_empty() else "Swipe • hold • release", HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(17 * scale)), GOLD)
 	var rec = router.recorder
-	var pointer_text := "none" if rec.active_id == rec.NO_POINTER else str(rec.active_id)
-	draw_string(font, Vector2(text_x, top.position.y + 55 * scale), "Pointer: %s   |   %s" % [pointer_text, "grounded" if player.grounded else "airborne"], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(19 * scale)), INK)
-	draw_string(font, Vector2(text_x, top.position.y + 82 * scale), "State: %s" % router.machine.state, HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(18 * scale)), INK)
-	draw_string(font, Vector2(text_x, top.position.y + 109 * scale), "Air redirects: %d / %d  |  %s" % [player.air_redirects_remaining, player.max_air_redirects, player.last_move_result], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(17 * scale)), GOLD)
-	draw_string(font, Vector2(text_x, top.position.y + 136 * scale), "Wall kick: %d / 1  |  Total %d" % [player.wall_kicks_remaining, player.wall_kicks], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(17 * scale)), GOLD)
-	var flat_speed := Vector2(player.velocity.x, player.velocity.z).length()
-	draw_string(font, Vector2(text_x, top.position.y + 163 * scale), "Speed %.1f m/s   •   Swipe / hold / aim" % flat_speed, HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(17 * scale)), INK)
-	var profile: Resource = rig.profile()
-	var name_text := str(profile.display_name) if profile != null else "Default"
-	draw_string(font, Vector2(text_x, top.position.y + 190 * scale), "%s  |  FOV %.1f  |  %s" % [name_text, rig.camera.fov, "Low motion" if rig.reduced_motion else "Motion"], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
-	draw_string(font, Vector2(text_x, top.position.y + 217 * scale), "Shots %d  |  %s" % [router.shot_gate.accepted, router.shot_gate.status], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), GOLD)
-	var hit: Dictionary = resolver.last_result
-	draw_string(font, Vector2(text_x, top.position.y + 244 * scale), "Impact: %s" % ("—" if hit.is_empty() else "%s  %.1f m" % [hit.kind, hit.distance]), HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
+	draw_string(font, Vector2(text_x, top.position.y + 124 * scale), "%s  |  %s" % [router.machine.state, player.last_move_result], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
+	draw_string(font, Vector2(text_x, top.position.y + 148 * scale), "Redirect %d/%d    Kick %d/1" % [player.air_redirects_remaining, player.max_air_redirects, player.wall_kicks_remaining], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), GOLD)
+	draw_string(font, Vector2(text_x, top.position.y + 174 * scale), "Shots %d  |  %s" % [router.shot_gate.accepted, router.shot_gate.status], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
 	if show_frame_diagnostics and not rig.aiming:
 		draw_frame_diagnostics(safe, top.end.y + 6 * scale, scale)
 	if rig.aiming:
