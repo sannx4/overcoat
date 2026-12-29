@@ -95,7 +95,7 @@ func reset_input() -> void:
 	recorder.samples.clear()
 	machine.reset()
 	shot_gate.reset()
-	last_shot.clear()
+	last_shot = {}
 
 func cancel_active() -> void:
 	if recorder.cancel(recorder.active_id, Time.get_ticks_msec()):

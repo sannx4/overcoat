@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
+import {FocusView,FOCUS_PROFILES} from '../lib/focus.mjs';
+import {TARGETS} from '../lib/raycast.mjs';
 
 function texture(kind){
   const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');let seed=475;
@@ -70,21 +72,41 @@ function buildArena(scene){
   const sun=new THREE.DirectionalLight(0xc0d6d2,1.7);sun.position.set(-3,12,-8);scene.add(sun);
   scene.add(new THREE.HemisphereLight(0x929d9c,0x34332c,1.4));
   const distant=new THREE.PointLight(0xd9bf92,20,18);distant.position.set(0,3,-25);scene.add(distant);
+  // Original training boards use the same dimensions as the browser ray fixtures.
+  const board=mat({color:0x26332d,roughness:.65,metalness:.35});
+  const face=mat({color:0xb28a49,roughness:.5,metalness:.2});
+  for(const t of TARGETS){const [x,y,z]=t.center;box(x,y,z,...t.size,board);box(x,y,z+.105,.68,.68,.035,face);box(x,y,z+.135,.26,.26,.035,board);box(x,y,z-.04,.12,y*2,.12,metal);}
   return {textures:[brick,paving],materials};
 }
-export default function Arena({yaw,pitch,position}){
-  const host=useRef(null),render=useRef(null),look=useRef([yaw,pitch,position]);const [failed,setFailed]=useState(false);
-  look.current=[yaw,pitch,position];
-  useEffect(()=>{const el=host.current;let renderer,scene,camera,resources,observer;let disposed=false;
+export default function Arena({yaw,pitch,position,aiming=false,reduced=false,profile=FOCUS_PROFILES[0],impact=null}){
+  const host=useRef(null),render=useRef(null),look=useRef({yaw,pitch,position,aiming,reduced,profile,impact});const [failed,setFailed]=useState(false);
+  look.current={yaw,pitch,position,aiming,reduced,profile,impact};
+  useEffect(()=>{const el=host.current;let renderer,scene,camera,resources,observer;let disposed=false,raf=0;
     try{
       renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;el.appendChild(renderer.domElement);
       scene=new THREE.Scene();scene.background=new THREE.Color(0x37433f);scene.fog=new THREE.FogExp2(0x3b4742,.045);
-      camera=new THREE.PerspectiveCamera(69,1,.05,110);camera.position.set(0,1.65,5.5);camera.rotation.order='YXZ';resources=buildArena(scene);
-      const draw=()=>{if(disposed)return;camera.rotation.y=look.current[0];camera.rotation.x=look.current[1];const p=look.current[2];if(p)camera.position.set(p.x,p.y+.62,p.z);renderer.render(scene,camera);};
-      const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw();};render.current=draw;observer=new ResizeObserver(resize);observer.observe(el);resize();
-      const onLost=(event)=>{event.preventDefault();setFailed(true);};renderer.domElement.addEventListener('webglcontextlost',onLost);return()=>{disposed=true;observer.disconnect();render.current=null;renderer.domElement.removeEventListener('webglcontextlost',onLost);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();});resources.materials.forEach(m=>m.dispose());resources.textures.forEach(t=>t.dispose());renderer.dispose();renderer.domElement.remove();};
-    }catch(error){console.warn('WebGL arena unavailable',error);setFailed(true);renderer?.dispose();return()=>{observer?.disconnect();renderer?.domElement.remove();};}
+      camera=new THREE.PerspectiveCamera(64,1,.05,110);camera.position.set(0,1.65,5.5);camera.rotation.order='YXZ';resources=buildArena(scene);
+      const view=new FocusView();let lastTime=performance.now(),previous=null,lastImpact=null,impactUntil=0,lastFrame=null;
+      const marker=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),new THREE.MeshBasicMaterial({color:0xf0cd82}));marker.visible=false;scene.add(marker);
+      const draw=(now=performance.now(),force=false)=>{
+        if(disposed)return;const q=look.current,p=q.position,dt=Math.max(0,(now-lastTime)/1000);lastTime=now;
+        if(previous&&p&&(p.dashes<previous.dashes||p.landings<previous.landings||p.kicks<previous.kicks))view.reset();
+        view.setReduced(q.reduced);view.setAim(q.aiming);
+        if(previous&&p){if(p.dashes>previous.dashes||p.kicks>previous.kicks){const speed=Math.hypot(p.vx,p.vz)||1;view.dash((p.vx*Math.cos(q.yaw)-p.vz*Math.sin(q.yaw))/speed);}if(p.landings>previous.landings)view.land();}
+        previous=p;
+        const visual=view.step(dt,q.profile);camera.rotation.set(q.pitch,q.yaw,visual.bank,'YXZ');camera.fov=visual.fov;camera.updateProjectionMatrix();
+        if(p)camera.position.set(p.x,p.y+.62+visual.settle,p.z);
+        if(q.impact!==lastImpact){lastImpact=q.impact;impactUntil=now+1250;if(q.impact?.kind==='TARGET'||q.impact?.kind==='WORLD'){const hit=q.impact,n=hit.normal??[0,0,0];marker.position.set(...hit.position.map((v,i)=>v+n[i]*.045));marker.material.color.set(hit.kind==='TARGET'?0xf0cd82:0xd78b73);}}
+        marker.visible=!!lastImpact&&['TARGET','WORLD'].includes(lastImpact.kind)&&now<impactUntil;
+        renderer.domElement.dataset.fov=visual.fov.toFixed(2);
+        const key=[camera.position.x,camera.position.y,camera.position.z,q.yaw,q.pitch,visual.bank,visual.fov,marker.visible,lastImpact?.id];
+        if(force||!lastFrame||key.some((v,i)=>typeof v==="number"?Math.abs(v-(lastFrame[i]??Infinity))>1e-5:v!==lastFrame[i])){renderer.render(scene,camera);lastFrame=key;}
+      };
+      const frame=now=>{draw(now);if(!disposed)raf=requestAnimationFrame(frame);};
+      raf=requestAnimationFrame(frame);
+      const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw(performance.now(),true);};render.current=draw;observer=new ResizeObserver(resize);observer.observe(el);resize();
+      const onLost=(event)=>{event.preventDefault();setFailed(true);};renderer.domElement.addEventListener('webglcontextlost',onLost);return()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();render.current=null;renderer.domElement.removeEventListener('webglcontextlost',onLost);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();});marker.material.dispose();resources.materials.forEach(m=>m.dispose());resources.textures.forEach(t=>t.dispose());renderer.dispose();renderer.domElement.remove();};
+    }catch(error){console.warn('WebGL arena unavailable',error);setFailed(true);cancelAnimationFrame(raf);renderer?.dispose();return()=>{observer?.disconnect();renderer?.domElement.remove();};}
   },[]);
-  useEffect(()=>{render.current?.();},[yaw,pitch,position]);
   return <div ref={host} className="arena-render" aria-hidden="true">{failed&&<div className="arena-fallback">3D preview unavailable. Gesture input still works; enable WebGL or use a compatible browser.</div>}</div>;
 }

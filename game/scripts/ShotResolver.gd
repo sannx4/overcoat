@@ -51,12 +51,13 @@ func resolve(command: Dictionary) -> Dictionary:
 	return {"id": command.id, "kind": kind, "position": hit.position, "normal": hit.normal, "distance": origin.distance_to(hit.position), "collider": str(collider.name) if collider is Node else ""}
 
 func _physics_process(delta: float) -> void:
-	for command in pending:
+	var batch := pending.duplicate()
+	pending.clear()
+	for command in batch:
 		last_result = resolve(command)
 		if show_markers and last_result.kind in ["WORLD", "TARGET"]:
 			_marker(last_result)
 		impact_resolved.emit(last_result)
-	pending.clear()
 	for i in range(markers.size() - 1, -1, -1):
 		markers[i].ttl -= delta
 		if markers[i].ttl <= 0.0:

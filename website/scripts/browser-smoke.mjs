@@ -42,10 +42,22 @@ try{
  await page.keyboard.press('r');
  await page.getByRole('button',{name:'Left',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Left',exact:true}).getAttribute('aria-pressed'),'true');
  const area=page.getByTestId('arena');await area.scrollIntoViewIfNeeded();const b=await area.boundingBox();assert.ok(b);const x=b.x+b.width*.6,y=b.y+b.height*.7;
- await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-80,y-45,{steps:4});await page.waitForFunction(()=>document.querySelector('.state-badge')?.textContent.trim()==='AIM');await page.mouse.move(x-95,y-55);await page.mouse.up();assert.equal(await state(),'RELEASE');assert.equal(await shots(),'01');
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-80,y-45,{steps:4});await page.waitForFunction(()=>document.querySelector('.state-badge')?.textContent.trim()==='AIM');await page.getByTestId('scope-mask').waitFor();await page.waitForFunction(()=>Number(document.querySelector('.arena-render canvas')?.dataset.fov)<60);await page.mouse.move(x-95,y-55);await page.mouse.up();assert.equal(await state(),'RELEASE');assert.equal(await shots(),'01');assert.equal(await page.getByTestId('scope-mask').count(),0);await page.waitForFunction(()=>Math.abs(Number(document.querySelector('.arena-render canvas')?.dataset.fov)-64)<.1);
  await page.keyboard.press('r');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-90,y-50);await page.keyboard.press('Escape');await page.mouse.up();assert.equal(await state(),'CANCEL');assert.equal(await shots(),'00');
  await page.locator('#hold').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#hold').inputValue(),'225');
  await page.screenshot({path:path.join(out,'desktop-diagnostics.png'),fullPage:true});
+ // A real bottom-zone drag cancels before release; then select alternate sight and test ray fixtures.
+ await page.keyboard.press('r');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-85,y-55);
+ await page.waitForFunction(()=>document.querySelector('.state-badge')?.textContent.trim()==='AIM');
+ await page.mouse.move(x-85,b.y+b.height*.95,{steps:3});await page.mouse.up();
+ assert.equal(await state(),'CANCEL');assert.equal(await shots(),'00');assert.equal(await page.getByTestId('accepted-shots').innerText(),'0');
+ await page.locator('#focus-profile').selectOption('1');await page.getByRole('button',{name:'Reduced motion: Off'}).click();assert.equal(await page.getByRole('button',{name:'Reduced motion: On'}).getAttribute('aria-pressed'),'true');
+ await page.getByRole('button',{name:'Clear ray'}).click();await page.waitForFunction(()=>document.querySelector('[data-testid=impact]')?.textContent==='TARGET');
+ assert.equal(await page.getByTestId('accepted-shots').innerText(),'1');
+ await page.getByRole('button',{name:'Blocked ray'}).click();await page.waitForFunction(()=>document.querySelector('[data-testid=impact]')?.textContent==='WORLD');
+ assert.equal(await page.getByTestId('accepted-shots').innerText(),'1');
+ await page.screenshot({path:path.join(out,'desktop-impact.png'),fullPage:true});
+
  const phone=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  phone.on('pageerror',e=>errors.push(e.message));await phone.goto(base);await phone.locator('.arena-render canvas').waitFor();await phone.waitForTimeout(250);
  assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
@@ -65,5 +77,5 @@ try{
  assert.equal(await phone.locator('.simulation-buttons button').evaluateAll(bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1&&b.clientWidth>=70)),true);
  await phone.screenshot({path:path.join(out,'mobile-320.png'),fullPage:true});
  assert.deepEqual(errors,[]);
- console.log('PASS: desktop 1440px, mobile 390px and 320px (no horizontal overflow); WebGL, gesture simulations, actual movement, two redirects and wall-kick drills, keyboard reset/cancel, real mouse hold, emulated touch hold, threshold slider and navigation; zero page errors or HTTP failures.');
+ console.log('PASS: desktop 1440px, mobile 390px and 320px (no horizontal overflow); WebGL, gesture simulations, actual movement, two redirects and wall-kick drills, keyboard reset/cancel, real mouse hold, emulated touch hold, threshold slider and navigation; scope mask and FOV, bottom-zone cancel, sight controls, clear/blocked practice rays; zero page errors or HTTP failures.');
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
