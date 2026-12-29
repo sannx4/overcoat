@@ -6,7 +6,7 @@
 
 An original, portrait-first 3D FPS set in a retro industrial noir world.
 
-**Pre-alpha · Build 0.21.0 · Days 001–021 / 500**
+**Pre-alpha · Build 0.21.0 · Days 001–021 / 500 · Art 020**
 
 [![Godot](https://img.shields.io/badge/Godot-4.8-478CBF?style=flat-square&logo=godotengine&logoColor=white)](https://godotengine.org/)
 [![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react)](https://react.dev/)
@@ -63,9 +63,11 @@ The design also includes an original noir story campaign and a separate surreal 
 | Raycast | World/target layers, exclusion of the local actor and viewmodel, occlusion and debug impacts |
 | Hit regions | Independent head, torso and limb volumes; nearest hit with deterministic overlap priority |
 | Practice round | Resource-defined damage, one result per impact, clamped target health and timer with signal-driven HUD |
-| Viewmodel and loadout | Three fictional low-poly weapon placeholders, bounded recoil, equip/recovery and persisted selected ID |
+| Viewmodel and loadout | Three original textured weapon and hand assets, bounded recoil, equip/recovery and persisted selected ID |
 | Visual polish | Shape-coded gestures, actual direction guide, low-vault elevation/horizon indicator, charge pips and six group-derived brass edges |
 | Web gesture lab | Interactive Three.js arena, handedness, focus controls, guided drills and live telemetry; separate simplified collision model |
+
+**Art 020:** The native practice targets now use an original rigged, textured low-poly hero with tailored striped satin clothing. The three loadouts use original imported weapon/hand art. See [art progress and visual sign-off](docs/visual/ART_011_020_PROGRESS.md).
 
 The separate legacy browser prototype explores rival discovery and local duel concepts. It is not a native Godot export or a connected multiplayer service.
 

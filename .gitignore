@@ -17,3 +17,5 @@ playwright-report/
 history/*.bundle
 
 history/*.mbox
+
+*.blend[0-9]

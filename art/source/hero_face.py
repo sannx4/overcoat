@@ -1,5 +1,5 @@
 import math
-from geometry import rings,ellipsoid,mesh,tube
+from geometry import PARTS,rings,ellipsoid,mesh,tube
 def model_face():
     rings("Angular head",[(0,-.003,1.529,.078,.067),(0,-.014,1.556,.103,.081),(0,-.008,1.599,.125,.099),(0,-.002,1.641,.136,.106),(0,.001,1.689,.134,.110),(0,.006,1.733,.135,.108),(0,.015,1.782,.122,.101),(0,.020,1.812,.094,.085)],"skin","head",16)
     # Distinct angular nose planes, deliberately stylized rather than cartoon.
@@ -22,3 +22,12 @@ def model_face():
     # Sideburns with clean asymmetric planes.
     for side in (-1,1):
         tube("Sideburn",[(side*.131,-.023,1.76),(side*.132,-.025,1.717),(side*.13,-.025,1.686)],[(.009,.012),(.010,.012),(.006,.006)],"hair","head",7)
+
+    # Compact the head around the neck attachment for a more mature silhouette.
+    for obj in PARTS:
+        if obj["bone_hint"] == "head":
+            for vertex in obj.data.vertices:
+                vertex.co.x *= .92
+                vertex.co.y *= .94
+                vertex.co.z = 1.62 + (vertex.co.z - 1.62) * .85
+            obj.data.update()

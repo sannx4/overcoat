@@ -1,5 +1,5 @@
 extends Node
-## Both practice mannequins are alternative surfaces for one local training round.
+## Both practice targets are alternative surfaces for one local training round.
 ## One accepted impact ID can modify health at most once.
 const Catalog = preload("res://scripts/WeaponCatalog.gd")
 signal health_changed(current: int, maximum: int)

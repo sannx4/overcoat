@@ -1,0 +1,268 @@
+OVERCOAT · Art 020 verified final build
+34 native test scripts, main scene smoke, 35 web logic tests, SSR component smoke, web production build.
+Additional: HeroPreview scene loaded headlessly; capture script parsed. Real graphical viewport capture remains pending.
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (3 steps)
+[   0% ] update_scripts_classes | 
+[  25% ] update_scripts_classes | 
+[  50% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
+[   0% ] reimport | Started (Re)Importing Assets (10 steps)
+[   0% ] reimport | Preparing files to reimport...
+[   9% ] reimport | Preparing files to reimport...
+[  18% ] reimport | Preparing files to reimport...
+[  27% ] reimport | Preparing files to reimport...
+[  36% ] reimport | Preparing files to reimport...
+[  45% ] reimport | Preparing files to reimport...
+[  54% ] reimport | Preparing files to reimport...
+[  63% ] reimport | Preparing files to reimport...
+[  72% ] reimport | Preparing files to reimport...
+[  81% ] reimport | Preparing files to reimport...
+[   0% ] reimport | Executing pre-reimport operations...
+[   0% ] preload_reimporting_scene | Started Preparing scenes for reload (1 steps)
+[   0% ] preload_reimporting_scene | Analyzing scene [empty]
+[  50% ] preload_reimporting_scene | Preparation done.
+[ DONE ] preload_reimporting_scene
+
+[   0% ] reimport | anonymous_hero_skin_albedo.png
+[   9% ] reimport | anonymous_hero_skin_roughness.png
+[  18% ] reimport | anonymous_hero_hair_albedo.png
+[  27% ] reimport | anonymous_hero_satin_albedo.png
+[  36% ] reimport | anonymous_hero_satin_roughness.png
+[  45% ] reimport | anonymous_hero_leather_albedo.png
+[  54% ] reimport | anonymous_hero_trousers_albedo.png
+[  63% ] reimport | anonymous_hero_satin_cuff_albedo.png
+[  72% ] reimport | anonymous_hero_satin_cuff_roughness.png
+[  81% ] reimport | anonymous_hero.glb
+[   0% ] import | Started Import Scene (104 steps)
+[   0% ] import | Importing Scene...
+[   1% ] import | Running Custom Script...
+[  99% ] import | Saving...
+[ DONE ] import
+
+[  90% ] reimport | Finalizing Asset Import...
+[ DONE ] reimport
+
+[   0% ] reimport | Started (Re)Importing Assets (10 steps)
+[   0% ] reimport | Executing post-reimport operations...
+[ DONE ] reimport
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[ DONE ] loading_editor_layout
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Bootstrap: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Physics: 0 failures, 3 drops, floor y=0.861
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Camera: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Pointer: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS quick swipe
+PASS swipe hold aim release
+PASS cancel while aiming
+PASS secondary finger ignored
+PASS tap and long press are not attacks
+PASS deadzone boundary
+PASS just before hold threshold
+PASS hold threshold and duplicate release
+PASS jitter stays in tolerance
+PASS accumulated drift restarts hold
+PASS cancel tracking
+PASS mouse fallback
+PASS release motion crosses zone
+PASS pointer reused after cancel
+PASS nonmonotonic timestamp cannot accelerate hold
+PASS bottom zone crosses while focused
+PASS bottom zone release crosses directly
+PASS bottom grip remains usable
+Gestures: 18/18 passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Router integration: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Dash: 20/20 checks passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Leap 30 Hz: 0.433 s, 0.488 m peak, 4.559 m travel
+Leap 60 Hz: 0.467 s, 0.523 m peak, 4.619 m travel
+Leap 120 Hz: 0.483 s, 0.541 m peak, 4.648 m travel
+Render cap 30 FPS / fixed 60 Hz: 0.467 s air time
+Render cap 60 FPS / fixed 60 Hz: 0.467 s air time
+Render cap 120 FPS / fixed 60 Hz: 0.467 s air time
+Leap: 24/24 checks passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Redirect: 14/14 checks passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Wall kick: 17/17 checks passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Comfort: 0 failures (80 alternating dashes, settling, reset, reduced motion)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Focus + airborne physics + bottom cancel: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Aim sensitivity + handedness + edge tracking: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Scope presets + FOV interpolation + single camera: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Shot gate + router edge + reset IDs: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Clear: { "id": 1, "kind": "TARGET", "position": (0.0, 1.48, -5.91), "normal": (0.0, 0.0, 1.0), "distance": 11.4099998474121, "collider": "ClearTarget", "region": "TORSO", "profile_id": "long_glass" }
+Blocked: { "id": 2, "kind": "WORLD", "position": (3.0, 1.48, -7.0), "normal": (0.0, 0.0, 1.0), "distance": 12.5, "collider": "CrateB", "region": "", "profile_id": "long_glass" }
+Miss: { "id": 3, "kind": "MISS", "position": (0.0, 103.0, 0.0), "distance": 100.0, "collider": "", "profile_id": "long_glass" }
+Raycast + exclusion + occlusion + routed impact: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Visual dressing: 0 failures; 48 deterministic visual-only instances in 4 batches
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Neutral baseline: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Portrait visual: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Framing visual: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Frame diagnostics: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Trace visual: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Hit regions (front/back/side, coincident overlap, one impact): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Damage resources, deduplication, reset, timeout: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Round HUD (signal updates, duplicate prevention, safe portrait): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Weapon view (one animation, exact recovery, near-plane bounds, aim independence): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Loadout (touch isolation, handling, damage snapshot, persisted reload): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Gesture legibility (distinct grayscale shapes/labels, dark-background contrast): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Movement-guide actual accepted vector and yaw projection: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Vault silhouette elevation, level-bank cap and unchanged aim: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Redirect pips (full, partial, empty, zero capacity, capped): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Kick trim (group-derived, removal refresh, visual-only geometry): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Hero GLB (59 imported mesh parts, 1 skeleton, grounded, independent regions): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Imported weapon models, hands, collision-free, idle/aim near plane: [36, 34, 34] / 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> overcoat-foundation-web@0.16.0 test
+> node --test tests/*.test.mjs
+
+✔ camera feedback bounded and reduced motion cancels optional effects (2.999534ms)
+✔ scope transitions monotonically and uses a single view state (0.95337ms)
+✔ scope entry starts from current visual FOV without a jump (0.217142ms)
+✔ shot gate enforces edge, cooldown, cancel and monotonic IDs after reset (0.798211ms)
+✔ direction from unrolled aim, clear target, wall occlusion and miss (0.931501ms)
+✔ browser drill movement then aim release respects clear and blocked fixtures (4.499844ms)
+✔ quick swipe (2.337707ms)
+✔ swipe hold aim release (0.4628ms)
+✔ cancel while aiming (0.284778ms)
+✔ secondary finger ignored (0.196827ms)
+✔ tap and long press are not attacks (0.11385ms)
+✔ deadzone boundary (0.089089ms)
+✔ just before hold threshold (0.064017ms)
+✔ hold threshold and duplicate release (0.617924ms)
+✔ jitter stays in tolerance (0.197417ms)
+✔ accumulated drift restarts hold (0.282185ms)
+✔ cancel tracking (0.319862ms)
+✔ mouse fallback (0.072824ms)
+✔ release motion crosses zone (0.027977ms)
+✔ pointer reused after cancel (0.027194ms)
+✔ nonmonotonic timestamp cannot accelerate hold (0.021216ms)
+✔ bottom zone crosses while focused (0.029536ms)
+✔ bottom zone release crosses directly (0.021602ms)
+✔ bottom grip remains usable (0.026703ms)
+✔ custom thresholds apply and aim is a clamped view update (0.163868ms)
+✔ bounded trace and no secondary ownership (1.529946ms)
+✔ handedness does not reverse angular movement and scope has its own sensitivity (0.25197ms)
+✔ threshold, cardinals, finite input and cap (1.640027ms)
+✔ vault bounds at 30, 60 and 120 fixed ticks (1.360557ms)
+✔ two redirects, cooldown, vertical preservation and landing restoration (0.861017ms)
+✔ designated wall reflects once and cannot be farmed midair (0.450418ms)
+✔ ordinary obstacle and real blocked corner (0.680753ms)
+✔ segment travel budget and reset (1.474321ms)
+✔ visual trace rejects invalid samples, removes duplicates and retains endpoints (1.595313ms)
+✔ thin dual stroke has high internal luminance contrast on dark and bright surfaces (0.36267ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.785615
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> overcoat-foundation-web@0.16.0 test:components
+> node scripts/component-smoke.mjs
+
+PASS: SSR component-tree render, control labels and milestone
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> overcoat-foundation-web@0.16.0 build
+> vite build
+
+vite v7.1.7 building for production...
+transforming...
+✓ 2623 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.83 kB │ gzip:   0.45 kB
+dist/assets/index-C1KNGxYA.css   37.16 kB │ gzip:   8.49 kB
+dist/assets/motion-BiTl50mj.js  131.67 kB │ gzip:  43.31 kB
+dist/assets/index-DTRGprXX.js   298.51 kB │ gzip:  98.27 kB
+dist/assets/three-Xw5p0dRM.js   476.04 kB │ gzip: 119.19 kB
+dist/assets/charts-BenRX_12.js  491.48 kB │ gzip: 166.22 kB
+✓ built in 9.81s

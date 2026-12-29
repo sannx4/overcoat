@@ -22,15 +22,15 @@ def studio():
     bs=floor.node_tree.nodes['Principled BSDF'];bs.inputs['Base Color'].default_value=(.035,.043,.038,1);bs.inputs['Roughness'].default_value=.82
     bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.005));bpy.context.object.name="Studio Ground";bpy.context.object.data.materials.append(floor)
     scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.10,.13,.12,1);scene.world.node_tree.nodes['Background'].inputs[1].default_value=.25
-    area("Amber soft key",(-2.7,-3.4,3.8),480,(1,.73,.43),3.0,(0,0,1.12))
-    area("Ivory face fill",(1.8,-2.2,2.4),120,(.85,.92,1),2.2,(0,0,1.40))
-    area("Cool rim",(1.25,1.65,2.75),415,(.56,.78,.8),2.0,(0,0,1.2))
+    area("Amber soft key",(-2.7,-3.4,3.8),365,(1,.70,.40),3.0,(0,0,1.12))
+    area("Ivory face fill",(1.8,-2.2,2.4),84,(.85,.92,1),2.2,(0,0,1.40))
+    area("Cool rim",(1.25,1.65,2.75),360,(.56,.78,.8),2.0,(0,0,1.2))
     dat=bpy.data.cameras.new("Hero Preview");cam=bpy.data.objects.new("Hero Preview",dat);bpy.context.collection.objects.link(cam);scene.camera=cam
     cam.data.type='ORTHO';cam.data.ortho_scale=2.2;cam.location=(1.2,-4.2,1.6);point(cam,(0,0,.96))
-    scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=32;scene.cycles.use_denoising=False
+    scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=48;scene.cycles.use_denoising=False
     scene.render.resolution_x=540;scene.render.resolution_y=960;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG'
     scene.render.threads_mode='FIXED';scene.render.threads=8
-    scene.view_settings.view_transform='AgX';scene.view_settings.look='AgX - Medium High Contrast';scene.view_settings.exposure=.20
+    scene.view_settings.view_transform='AgX';scene.view_settings.look='AgX - Medium High Contrast';scene.view_settings.exposure=-.15
     return cam
 def export_parts(parts,rig,path):
     bpy.ops.object.select_all(action='DESELECT')
