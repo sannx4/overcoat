@@ -1,5 +1,7 @@
 extends Control
 const Portrait = preload("res://scripts/PortraitLayout.gd")
+const Framing = preload("res://scripts/FrameDiagnostics.gd")
+@export var show_frame_diagnostics := false
 ## Optional logical insets for devices with larger reserved edges (L,T,R,B).
 @export var additional_safe_insets := Vector4.ZERO
 @onready var router: Node = get_node("../../InputRouter")
@@ -10,6 +12,10 @@ var font: Font = ThemeDB.fallback_font
 const INK := Color("#e5e1cf")
 const GOLD := Color("#d4ad72")
 const PANEL := Color(0.06, 0.08, 0.07, 0.88)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V:
+		show_frame_diagnostics = not show_frame_diagnostics
 
 func _process(_delta: float) -> void:
 	queue_redraw()
@@ -45,6 +51,8 @@ func _draw() -> void:
 	draw_string(font, Vector2(text_x, top.position.y + 217 * scale), "Shots %d  |  %s" % [router.shot_gate.accepted, router.shot_gate.status], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), GOLD)
 	var hit: Dictionary = resolver.last_result
 	draw_string(font, Vector2(text_x, top.position.y + 244 * scale), "Impact: %s" % ("—" if hit.is_empty() else "%s  %.1f m" % [hit.kind, hit.distance]), HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), INK)
+	if show_frame_diagnostics and not rig.aiming:
+		draw_frame_diagnostics(safe, top.end.y + 6 * scale, scale)
 	if rig.aiming:
 		var gap := 5.0
 		for axis in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
@@ -83,3 +91,20 @@ func draw_scope(center: Vector2, radius: float) -> void:
 		var v := Vector2.from_angle(b)
 		draw_colored_polygon(PackedVector2Array([center + u * radius, center + u * outside, center + v * outside, center + v * radius]), Color(0.015, 0.02, 0.018, 0.96))
 	draw_arc(center, radius - 1.0, 0, TAU, 96, GOLD, 2.0, true)
+
+func draw_frame_diagnostics(safe: Rect2, panel_y: float, scale: float) -> void:
+	var data := Framing.snapshot(player, rig)
+	var directions := Framing.diagram(data)
+	draw_rect(safe, Color(0.83, 0.68, 0.45, 0.5), false, 1.0, true)
+	var panel := Rect2(Vector2(safe.position.x, panel_y), Vector2(safe.size.x, 100 * scale))
+	draw_rect(panel, PANEL)
+	var pivot := panel.position + Vector2(43, 51) * scale
+	draw_circle(pivot, 26 * scale, Color(0.4, 0.5, 0.45, 0.18))
+	draw_line(pivot, pivot + directions.body * 26 * scale, INK, 3 * scale, true)
+	draw_line(pivot, pivot + directions.camera * 22 * scale, GOLD, 2 * scale, true)
+	var label_x := panel.position.x + 82 * scale
+	var label_width := panel.size.x - 90 * scale
+	var font_size := maxi(10, roundi(16 * scale))
+	draw_string(font, Vector2(label_x, panel_y + 24 * scale), "BODY  yaw %.0f°  pitch %.0f°" % [rad_to_deg(data.body_yaw), rad_to_deg(data.body_pitch)], HORIZONTAL_ALIGNMENT_LEFT, label_width, font_size, INK)
+	draw_string(font, Vector2(label_x, panel_y + 49 * scale), "VIEW  yaw %.0f°  pitch %.0f°" % [rad_to_deg(data.view_yaw), rad_to_deg(data.view_pitch)], HORIZONTAL_ALIGNMENT_LEFT, label_width, font_size, GOLD)
+	draw_string(font, Vector2(label_x, panel_y + 73 * scale), "Visual roll %.1f°  •  V to hide" % rad_to_deg(data.visual_bank), HORIZONTAL_ALIGNMENT_LEFT, label_width, font_size, INK)

@@ -54,3 +54,6 @@
 .gesture-stage .stage-message { bottom: var(--stage-safe-bottom); left: var(--stage-safe-x); right: var(--stage-safe-x); }
 .gesture-stage .stage-message span { min-width: 0; overflow-wrap: anywhere; }
 .gesture-stage .cancel-zone { box-sizing: border-box; padding-inline: var(--stage-safe-x); }
+.framing-readout { border-top: 1px solid var(--line); color: var(--text); }
+.framing-readout summary { padding: 13px 16px; cursor: pointer; font-weight: 650; font-size: 14px; }
+.framing-readout summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
