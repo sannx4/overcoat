@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/Player.gd" id="1_player"]
 
 [ext_resource type="Script" path="res://scripts/CameraRig.gd" id="2_camera"]
+
+[ext_resource type="Script" path="res://scripts/WeaponView.gd" id="3_view"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 radius = 0.32
@@ -29,3 +31,4 @@ near = 0.06
 
 [node name="ViewModelRoot" type="Node3D" parent="CameraRig/Pitch/Camera3D"]
 position = Vector3(0.28, -0.24, -0.5)
+script = ExtResource("3_view")
