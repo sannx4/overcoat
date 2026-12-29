@@ -1,5 +1,6 @@
 extends Node3D
-## Local practice ray queries. Never changes health or gameplay outcomes.
+## Local practice ray queries; result listeners own round state.
+const REGION_TIE := 0.0001
 const WORLD_MASK := 1
 const TARGET_MASK := 4
 const MAX_PENDING := 16
@@ -41,14 +42,39 @@ func resolve(command: Dictionary) -> Dictionary:
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
 	query.hit_from_inside = true
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(query)
 	if hit.is_empty():
-		return {"id": command.id, "kind": "MISS", "position": endpoint, "distance": max_distance, "collider": ""}
-	var collider: Object = hit.collider
-	var kind := "WORLD"
-	if collider is CollisionObject3D and collider.is_in_group("practice_target") and (collider.collision_layer & TARGET_MASK) != 0:
-		kind = "TARGET"
-	return {"id": command.id, "kind": kind, "position": hit.position, "normal": hit.normal, "distance": origin.distance_to(hit.position), "collider": str(collider.name) if collider is Node else ""}
+		return {"id": command.id, "kind": "MISS", "position": endpoint, "distance": max_distance, "collider": "", "profile_id": command.get("profile_id", "")}
+	# Only coincident nearest regions compete. Further regions never override
+	# the closest hit; world geometry wins a coincident occlusion.
+	var nearest := origin.distance_to(hit.position)
+	var best := hit
+	if _is_region(hit.collider):
+		var exclusions := query.exclude
+		for _i in range(32):
+			exclusions.append(hit.rid)
+			query.exclude = exclusions
+			hit = space.intersect_ray(query)
+			if hit.is_empty() or origin.distance_to(hit.position) > nearest + REGION_TIE:
+				break
+			if not _is_region(hit.collider):
+				best = hit
+				break
+			if _region_precedes(hit.collider, best.collider):
+				best = hit
+	var collider: Object = best.collider
+	var kind := "TARGET" if _is_region(collider) else "WORLD"
+	var target_name := str(collider.get_parent().name) if kind == "TARGET" and collider.has_meta("hit_region") else str(collider.name)
+	return {"id": command.id, "kind": kind, "position": best.position, "normal": best.normal, "distance": origin.distance_to(best.position), "collider": target_name, "region": str(collider.get_meta("hit_region", "TORSO")) if kind == "TARGET" else "", "profile_id": command.get("profile_id", "")}
+
+func _is_region(collider: Object) -> bool:
+	return collider is CollisionObject3D and collider.is_in_group("practice_target") and (collider.collision_layer & TARGET_MASK) != 0
+
+func _region_precedes(a: Node, b: Node) -> bool:
+	var pa := int(a.get_meta("hit_priority", 0))
+	var pb := int(b.get_meta("hit_priority", 0))
+	return pa > pb or (pa == pb and str(a.get_path()) < str(b.get_path()))
 
 func _physics_process(delta: float) -> void:
 	var batch := pending.duplicate()
