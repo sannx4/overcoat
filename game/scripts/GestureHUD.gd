@@ -1,6 +1,7 @@
 extends Control
 @onready var router: Node = get_node("../../InputRouter")
 @onready var player: CharacterBody3D = get_node("../../Player")
+@onready var rig: Node3D = player.get_node("CameraRig")
 var font: Font = ThemeDB.fallback_font
 const INK := Color("#e5e1cf")
 const GOLD := Color("#d4ad72")
@@ -14,8 +15,11 @@ func _draw() -> void:
 		return
 	var w := size.x
 	var h := size.y
-	draw_rect(Rect2(16, 16, w - 32, 224), PANEL)
-	draw_string(font, Vector2(32, 48), "OVERCOAT  /  MOVEMENT LAB", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, GOLD)
+	var center := Vector2(w / 2, h / 2)
+	if rig.scope_mask_visible():
+		draw_scope(center, minf(w,h) * 0.40)
+	draw_rect(Rect2(16, 16, w - 32, 252), PANEL)
+	draw_string(font, Vector2(32, 48), "OVERCOAT  /  FOCUS LAB", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, GOLD)
 	var rec = router.recorder
 	var pointer_text := "none" if rec.active_id == rec.NO_POINTER else str(rec.active_id)
 	draw_string(font, Vector2(32, 78), "Pointer: %s   |   %s" % [pointer_text, "grounded" if player.grounded else "airborne"], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
@@ -24,9 +28,24 @@ func _draw() -> void:
 	draw_string(font, Vector2(32, 169), "Wall kick: %d / 1  |  Total %d" % [player.wall_kicks_remaining, player.wall_kicks], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, GOLD)
 	var flat_speed := Vector2(player.velocity.x, player.velocity.z).length()
 	draw_string(font, Vector2(32, 198), "Speed %.1f m/s   •   Swipe / hold / aim" % flat_speed, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, INK)
-	draw_line(Vector2(w / 2 - 9, h / 2), Vector2(w / 2 + 9, h / 2), GOLD, 2.0)
-	draw_line(Vector2(w / 2, h / 2 - 9), Vector2(w / 2, h / 2 + 9), GOLD, 2.0)
-	if not rec.samples.is_empty():
+	var profile: Resource = rig.profile()
+	var name_text := str(profile.display_name) if profile != null else "Default"
+	draw_string(font, Vector2(32, 226), "%s  |  FOV %.1f  |  %s" % [name_text, rig.camera.fov, "Low motion" if rig.reduced_motion else "Motion"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INK)
+	if rig.aiming:
+		var gap := 5.0
+		for axis in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+			draw_line(center + axis * gap, center + axis * 27, INK, 1.5, true)
+		draw_circle(center, 2, GOLD)
+		var zone_y: float = h * router.cancel_zone_ratio
+		draw_rect(Rect2(0, zone_y, w, h - zone_y), Color(0.15, 0.045, 0.035, 0.91))
+		draw_string(font, Vector2(0, zone_y + 32), "SLIDE DOWN TO CANCEL", HORIZONTAL_ALIGNMENT_CENTER, w, 18, INK)
+	else:
+		draw_line(center - Vector2(9, 0), center + Vector2(9, 0), GOLD, 2.0)
+		draw_line(center - Vector2(0, 9), center + Vector2(0, 9), GOLD, 2.0)
+		var hint_x := 42.0 if rig.preferred_hand == 1 else w - 42.0
+		draw_circle(Vector2(hint_x, h * 0.76), 23, Color(0.7, 0.6, 0.4, 0.15), true)
+		draw_arc(Vector2(hint_x, h * 0.76), 23, 0, TAU, 36, GOLD, 1.0, true)
+	if not rec.samples.is_empty() and not rig.aiming:
 		var points := PackedVector2Array()
 		for sample: Dictionary in rec.samples:
 			points.append(sample.position)
@@ -38,3 +57,15 @@ func _draw() -> void:
 		draw_rect(Rect2(16, h - 112, w - 32, 96), PANEL)
 		draw_string(font, Vector2(32, h - 77), "%s   •   %d ms" % [router.machine.actions.back().type if not router.machine.actions.is_empty() else last.phase.to_upper(), last.time - rec.started_at], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
 		draw_string(font, Vector2(32, h - 45), "Distance %.1f px   |   Samples %d" % [last.displacement.length(), rec.samples.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
+
+func draw_scope(center: Vector2, radius: float) -> void:
+	# Draw a circular opening on the SAME camera. A bounded ring of convex
+	# polygons covers the viewport outside the opening, without a render pass.
+	var outside := size.length() * 2.0
+	for i in range(64):
+		var a := TAU * float(i) / 64.0
+		var b := TAU * float(i + 1) / 64.0
+		var u := Vector2.from_angle(a)
+		var v := Vector2.from_angle(b)
+		draw_colored_polygon(PackedVector2Array([center + u * radius, center + u * outside, center + v * outside, center + v * radius]), Color(0.015, 0.02, 0.018, 0.96))
+	draw_arc(center, radius - 1.0, 0, TAU, 96, GOLD, 2.0, true)

@@ -9,6 +9,11 @@ extends Node3D
 @export_range(0.0, 8.0) var max_bank_degrees := 4.0
 @export_range(0.0, 10.0) var max_fov_pulse := 4.0
 @export_range(0.0, 0.10) var max_landing_settle := 0.04
+@export_group("Scope")
+@export var focus_profiles: Array[Resource] = [preload("res://resources/focus/long_glass.tres"), preload("res://resources/focus/iron_sight.tres")]
+@export_range(1.0, 30.0) var scope_response := 16.0
+var profile_index := 0
+var focus_fov := 64.0
 @onready var pitch_pivot: Node3D = $Pitch
 @onready var camera: Camera3D = $Pitch/Camera3D
 var yaw: float = 0.0
@@ -25,6 +30,7 @@ var _camera_origin := Vector3.ZERO
 
 func _ready() -> void:
 	_base_fov = camera.fov
+	focus_fov = _base_fov
 	_camera_origin = camera.position
 	Bootstrap.reset_requested.connect(reset_look)
 
@@ -40,12 +46,15 @@ func look_delta(delta_pixels: Vector2) -> void:
 	pitch_pivot.rotation.x = pitch
 
 func set_aiming(value: bool) -> void:
+	if aiming == value:
+		return
 	aiming = value
 	if aiming:
 		clear_comfort()
 
 func reset_look() -> void:
 	aiming = false
+	focus_fov = _base_fov
 	yaw = 0.0
 	pitch = 0.0
 	rotation.y = 0.0
@@ -87,7 +96,7 @@ func set_reduced_motion(value: bool) -> void:
 func apply_visual() -> void:
 	camera.rotation.z = bank
 	camera.position = _camera_origin + Vector3(0, settle, 0)
-	camera.fov = _base_fov + pulse
+	camera.fov = focus_fov + pulse
 
 func step_comfort(delta: float) -> void:
 	if reduced_motion or aiming:
@@ -104,11 +113,35 @@ func step_comfort(delta: float) -> void:
 	_settle_target *= decay
 	apply_visual()
 
+func profile() -> Resource:
+	if focus_profiles.is_empty():
+		return null
+	return focus_profiles[clampi(profile_index, 0, focus_profiles.size() - 1)]
+
+func set_profile(index: int) -> bool:
+	if aiming or index < 0 or index >= focus_profiles.size():
+		return false
+	profile_index = index
+	return true
+
+func scope_mask_visible() -> bool:
+	var selected := profile()
+	return aiming and selected != null and selected.scope_mask
+
+func step_scope(delta: float) -> void:
+	var selected := profile()
+	var target := clampf(float(selected.focused_fov), 20.0, _base_fov) if aiming and selected != null else _base_fov
+	focus_fov = lerpf(focus_fov, target, 1.0 - exp(-clampf(delta, 0.0, 0.1) * scope_response))
+	if absf(focus_fov - target) < 0.01:
+		focus_fov = target
+	apply_visual()
+
 func _process(delta: float) -> void:
 	var axis := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if axis != Vector2.ZERO:
 		look_delta(axis * delta * 380.0)
 	step_comfort(delta)
+	step_scope(delta)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -116,3 +149,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			set_reduced_motion(not reduced_motion)
 		elif event.physical_keycode == KEY_H:
 			preferred_hand = 1 - preferred_hand
+		elif event.physical_keycode == KEY_F and not focus_profiles.is_empty():
+			set_profile((profile_index + 1) % focus_profiles.size())
