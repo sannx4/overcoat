@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/VisualBaseline.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/FramingReference.gd" id="2"]
+
+[node name="VisualFraming" instance=ExtResource("1")]
+
+[node name="ShadowReference" parent="." index="2"]
+visible = false
+
+[node name="Camera3D" parent="." index="4"]
+position = Vector3(0, 1.48, 5.5)
+rotation_degrees = Vector3(-3, 0, 0)
+
+[node name="Measurements" type="Node3D" parent="." index="5"]
+script = ExtResource("2")
