@@ -7,6 +7,7 @@ extends Node3D
 @export_group("Comfort")
 @export var reduced_motion := false
 @export_range(0.0, 8.0) var max_bank_degrees := 4.0
+@export_range(0.0, 4.0) var air_bank_limit_degrees := 2.0
 @export_range(0.0, 10.0) var max_fov_pulse := 4.0
 @export_range(0.0, 0.10) var max_landing_settle := 0.04
 @export_group("Scope")
@@ -119,6 +120,10 @@ func step_comfort(delta: float) -> void:
 	var dt := clampf(delta, 0.0, 0.1)
 	var ease := 1.0 - exp(-dt * 22.0)
 	bank = lerpf(bank, _bank_target, ease)
+	# The low vault uses a steadier horizon without changing physical aim.
+	if get_parent().get("air_sequence_active") == true:
+		var limit := deg_to_rad(minf(max_bank_degrees, air_bank_limit_degrees))
+		bank = clampf(bank, -limit, limit)
 	pulse = lerpf(pulse, _pulse_target, ease)
 	settle = lerpf(settle, _settle_target, ease)
 	var decay := exp(-dt * 9.0)

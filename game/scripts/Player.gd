@@ -233,3 +233,9 @@ func reset_to_spawn() -> void:
 	wall_kick_rejections = 0
 	_kick_cooldown_remaining = 0.0
 	last_move_result = "READY"
+
+
+func vault_fraction() -> float:
+	if not air_sequence_active:
+		return 0.0
+	return clampf((global_position.y - _launch_y) / maxf(.01, leap_height), 0.0, 1.0)

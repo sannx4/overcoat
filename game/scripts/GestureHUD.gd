@@ -149,6 +149,8 @@ func _draw() -> void:
 		var hint_x := safe.position.x + 28 * scale if rig.preferred_hand == 1 else safe.end.x - 28 * scale
 		draw_circle(Vector2(hint_x, h * 0.76), 23, Color(0.7, 0.6, 0.4, 0.15), true)
 		draw_arc(Vector2(hint_x, h * 0.76), 23, 0, TAU, 36, GOLD, 1.0, true)
+		if player.air_sequence_active:
+			draw_vault(safe, scale)
 		if movement_remaining > 0.0:
 			var pivot := center + Vector2(0, 110 * scale)
 			var direction := Visuals.screen_direction(movement_vector, rig.global_transform.basis)
@@ -161,6 +163,21 @@ func _draw() -> void:
 		draw_rect(bottom, PANEL)
 		draw_string(font, Vector2(text_x, bottom.position.y + 30 * scale), "%s   •   %d ms" % [router.machine.actions.back().type if not router.machine.actions.is_empty() else last.phase.to_upper(), last.time - rec.started_at], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(20 * scale)), GOLD)
 		draw_string(font, Vector2(text_x, bottom.position.y + 59 * scale), "Distance %.1f px   |   Samples %d" % [last.displacement.length(), rec.samples.size()], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(18 * scale)), INK)
+
+func draw_vault(safe: Rect2, scale: float) -> void:
+	# Profile silhouette depicts low clearance and a measured elevation tick.
+	var base := safe.position + Vector2(15 * scale, safe.size.y * .64)
+	var points := PackedVector2Array()
+	for i in range(17):
+		var t := float(i) / 16.0
+		points.append(base + Vector2(t * 70, -sin(t * PI) * 20) * scale)
+	draw_polyline(points, Visuals.MOVE, maxf(1.0,1.5*scale), true)
+	draw_line(base, base + Vector2(70,0)*scale, INK, maxf(1.0,scale), true)
+	var lift: float = player.vault_fraction()
+	var bar := base + Vector2(78,0)*scale
+	draw_line(bar, bar - Vector2(0,20*scale), INK, maxf(1.0,scale), true)
+	draw_circle(bar - Vector2(0,20*scale*lift), 3*scale, GOLD)
+	draw_string(font, base + Vector2(0,19)*scale, "LOW VAULT", HORIZONTAL_ALIGNMENT_LEFT, 95*scale, maxi(10,roundi(13*scale)), Visuals.MOVE)
 
 func draw_scope(center: Vector2, radius: float) -> void:
 	# Draw a circular opening on the SAME camera. A bounded ring of convex
