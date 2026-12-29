@@ -1,0 +1,53 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.36, 0.36, 0.36, 1)
+roughness = 0.86
+metallic = 0.0
+
+[sub_resource type="BoxMesh" id="Floor"]
+material = SubResource("Mat_floor")
+size = Vector3(18, 0.2, 18)
+
+[sub_resource type="Environment" id="Neutral"]
+background_mode = 1
+background_color = Color(0.18, 0.18, 0.18, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.8, 0.8, 0.8, 1)
+ambient_light_energy = 0.45
+reflected_light_source = 2
+tonemap_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_marker"]
+albedo_color = Color(0.57, 0.57, 0.57, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Marker"]
+material = SubResource("Mat_marker")
+size = Vector3(0.7, 0.7, 0.7)
+
+[node name="VisualBaseline" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Neutral")
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("Floor")
+
+[node name="ShadowReference" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.35, -2)
+mesh = SubResource("Marker")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-47, -33, 0)
+light_color = Color(1, 1, 1, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 1.48, 3.8)
+rotation_degrees = Vector3(-8, 0, 0)
+current = true
+fov = 64.0
+near = 0.06
