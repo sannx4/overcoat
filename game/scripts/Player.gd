@@ -1,5 +1,6 @@
 extends CharacterBody3D
 ## Day 010: low vault, bounded midair redirects and collision-validated wall kick.
+signal movement_feedback(world_vector: Vector3, kind: String)
 const Solver = preload("res://scripts/DashSolver.gd")
 const WallSolver = preload("res://scripts/WallKickSolver.gd")
 
@@ -92,6 +93,7 @@ func _consume_dash() -> void:
 		velocity = Solver.apply_impulse(velocity, target, velocity_carry, max_dash_speed)
 		dash_remaining = max_dash_distance
 		last_move_result = "REDIRECT"
+		movement_feedback.emit(Vector3(velocity.x, 0, velocity.z), last_move_result)
 		camera_rig.dash_feedback(target)
 		return
 	velocity = Solver.apply_impulse(velocity, target, velocity_carry, max_dash_speed)
@@ -106,6 +108,7 @@ func _consume_dash() -> void:
 	dash_remaining = max_dash_distance
 	accepted_dashes += 1
 	last_move_result = "LEAP"
+	movement_feedback.emit(Vector3(velocity.x, 0, velocity.z), last_move_result)
 	camera_rig.dash_feedback(target)
 
 func _physics_process(delta: float) -> void:
@@ -187,6 +190,7 @@ func _try_wall_kick(incoming: Vector3) -> void:
 	wall_kicks += 1
 	_kick_cooldown_remaining = kick_cooldown
 	last_move_result = "WALL_KICK"
+	movement_feedback.emit(Vector3(velocity.x, 0, velocity.z), last_move_result)
 	camera_rig.dash_feedback(reflected)
 
 func _limit_horizontal_travel(delta: float) -> void:

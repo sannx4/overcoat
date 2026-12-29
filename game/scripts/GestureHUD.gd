@@ -12,6 +12,9 @@ const TouchTrace = preload("res://scripts/TouchTrace.gd")
 @onready var resolver: Node3D = get_node("../../ShotResolver")
 @onready var round_state: Node = get_node("../../RoundState")
 @onready var loadout: Node = get_node("../../Loadout")
+var movement_vector := Vector3.ZERO
+var movement_kind := ""
+var movement_remaining := 0.0
 var loadout_name := "Long Glass"
 var round_health := 100
 var round_maximum := 100
@@ -35,6 +38,17 @@ func _ready() -> void:
 	round_state.result_event.connect(_on_result)
 	_on_loadout(loadout.selected())
 	loadout.selection_changed.connect(_on_loadout)
+	player.movement_feedback.connect(_on_movement)
+	Bootstrap.reset_requested.connect(_clear_movement)
+
+func _on_movement(vector: Vector3, kind: String) -> void:
+	movement_vector = vector
+	movement_kind = kind
+	movement_remaining = .65
+
+func _clear_movement() -> void:
+	movement_remaining = 0.0
+	movement_vector = Vector3.ZERO
 
 func _on_loadout(profile: Resource) -> void:
 	loadout_name = str(profile.display_name)
@@ -76,7 +90,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V:
 		show_frame_diagnostics = not show_frame_diagnostics
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	movement_remaining = maxf(0.0, movement_remaining - delta)
 	queue_redraw()
 
 func _draw() -> void:
@@ -134,6 +149,12 @@ func _draw() -> void:
 		var hint_x := safe.position.x + 28 * scale if rig.preferred_hand == 1 else safe.end.x - 28 * scale
 		draw_circle(Vector2(hint_x, h * 0.76), 23, Color(0.7, 0.6, 0.4, 0.15), true)
 		draw_arc(Vector2(hint_x, h * 0.76), 23, 0, TAU, 36, GOLD, 1.0, true)
+		if movement_remaining > 0.0:
+			var pivot := center + Vector2(0, 110 * scale)
+			var direction := Visuals.screen_direction(movement_vector, rig.global_transform.basis)
+			draw_circle(pivot, 29 * scale, PANEL)
+			Visuals.draw_arrow(self, pivot, direction, 21 * scale, Visuals.MOVE)
+			draw_string(font, pivot + Vector2(-75, 49) * scale, movement_kind, HORIZONTAL_ALIGNMENT_CENTER, 150 * scale, maxi(10, roundi(16 * scale)), Visuals.MOVE)
 	if not rec.samples.is_empty() and not rig.aiming:
 		TouchTrace.draw_on(self, TouchTrace.points_from(rec.samples), scale)
 		var last: Dictionary = rec.samples.back()

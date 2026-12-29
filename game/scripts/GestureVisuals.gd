@@ -26,3 +26,19 @@ static func draw_icon(canvas: CanvasItem, center: Vector2, radius: float, shape:
 			canvas.draw_line(center + Vector2(radius*.1,radius*.6), center + Vector2(radius,0), color, stroke, true)
 		_:
 			canvas.draw_rect(Rect2(center - Vector2.ONE*radius, Vector2.ONE*radius*2), color, false, stroke)
+
+static func screen_direction(world_vector: Vector3, yaw_basis: Basis) -> Vector2:
+	var local := yaw_basis.inverse() * world_vector
+	var plane := Vector2(local.x, local.z)
+	return plane.normalized() if plane.length_squared() > .0001 else Vector2.ZERO
+
+static func draw_arrow(canvas: CanvasItem, center: Vector2, direction: Vector2, radius: float, color: Color) -> void:
+	if direction.is_zero_approx():
+		return
+	var d := direction.normalized()
+	var tip := center + d * radius
+	var base := center - d * radius * .6
+	var side := d.orthogonal() * radius * .33
+	canvas.draw_line(base, tip, color, maxf(2.0,radius*.10), true)
+	canvas.draw_line(tip, tip - d * radius*.48 + side, color, maxf(2.0,radius*.10), true)
+	canvas.draw_line(tip, tip - d * radius*.48 - side, color, maxf(2.0,radius*.10), true)
