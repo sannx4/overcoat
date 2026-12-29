@@ -1,6 +1,10 @@
 extends Node
 const Recorder = preload("res://scripts/PointerRecorder.gd")
 const Machine = preload("res://scripts/GestureMachine.gd")
+const Gate = preload("res://scripts/ShotGate.gd")
+var shot_gate := Gate.new()
+@export_range(0, 2000, 10) var shot_cooldown_ms := 350
+var last_shot: Dictionary = {}
 var recorder := Recorder.new()
 var machine := Machine.new()
 @export var dead_zone := 24.0
@@ -10,11 +14,13 @@ var machine := Machine.new()
 @onready var camera_rig: Node3D = get_node("../Player/CameraRig")
 @onready var player: CharacterBody3D = get_node("../Player")
 signal recorded(sample: Dictionary)
+signal shot_fired(command: Dictionary)
 
 func _ready() -> void:
 	Bootstrap.cancel_requested.connect(cancel_active)
 	Bootstrap.reset_requested.connect(reset_input)
 	machine.configure(dead_zone, hold_ms, stationary_slop)
+	shot_gate.cooldown_ms = shot_cooldown_ms
 	machine.action_emitted.connect(_on_action)
 	machine.state_changed.connect(_on_state)
 	get_viewport().size_changed.connect(_update_cancel_zone)
@@ -60,6 +66,8 @@ func _update_cancel_zone() -> void:
 
 func _on_state(next: String) -> void:
 	camera_rig.set_aiming(next == "AIM")
+	if next == "CANCEL" or next == "RELEASE" or next == "IDLE":
+		shot_gate.disarm()
 
 func _process(_delta: float) -> void:
 	machine.advance(Time.get_ticks_msec())
@@ -69,11 +77,25 @@ func _on_action(action: Dictionary) -> void:
 		player.queue_dash(Vector2(action.dx, action.dy), dead_zone)
 	elif action.type == "AIM_DELTA":
 		camera_rig.look_delta(Vector2(action.dx, action.dy))
+	elif action.type == "AIM_ENTER" and machine.state == "AIM":
+		shot_gate.arm()
+	elif action.type == "SHOT" and machine.state == "AIM":
+		var profile: Resource = camera_rig.profile()
+		var profile_id := str(profile.profile_id) if profile != null else "default"
+		var command := shot_gate.release(int(action.time), camera_rig.aim_origin(), camera_rig.aim_direction(), profile_id)
+		if not command.is_empty():
+			last_shot = command
+			shot_fired.emit(command)
+	elif action.type == "CANCEL":
+		shot_gate.disarm()
+		shot_gate.status = "CANCELED"
 
 func reset_input() -> void:
 	cancel_active()
 	recorder.samples.clear()
 	machine.reset()
+	shot_gate.reset()
+	last_shot.clear()
 
 func cancel_active() -> void:
 	if recorder.cancel(recorder.active_id, Time.get_ticks_msec()):

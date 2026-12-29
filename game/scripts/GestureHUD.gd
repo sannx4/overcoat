@@ -18,7 +18,7 @@ func _draw() -> void:
 	var center := Vector2(w / 2, h / 2)
 	if rig.scope_mask_visible():
 		draw_scope(center, minf(w,h) * 0.40)
-	draw_rect(Rect2(16, 16, w - 32, 252), PANEL)
+	draw_rect(Rect2(16, 16, w - 32, 278), PANEL)
 	draw_string(font, Vector2(32, 48), "OVERCOAT  /  FOCUS LAB", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, GOLD)
 	var rec = router.recorder
 	var pointer_text := "none" if rec.active_id == rec.NO_POINTER else str(rec.active_id)
@@ -31,6 +31,7 @@ func _draw() -> void:
 	var profile: Resource = rig.profile()
 	var name_text := str(profile.display_name) if profile != null else "Default"
 	draw_string(font, Vector2(32, 226), "%s  |  FOV %.1f  |  %s" % [name_text, rig.camera.fov, "Low motion" if rig.reduced_motion else "Motion"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INK)
+	draw_string(font, Vector2(32, 254), "Shots %d  |  %s" % [router.shot_gate.accepted, router.shot_gate.status], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, GOLD)
 	if rig.aiming:
 		var gap := 5.0
 		for axis in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:

@@ -50,7 +50,14 @@ func set_aiming(value: bool) -> void:
 		return
 	aiming = value
 	if aiming:
-		clear_comfort()
+		# Transfer any remaining dash pulse into the interpolated FOV; visual
+		# zoom begins at exactly the currently rendered FOV.
+		focus_fov = camera.fov
+		pulse = 0.0
+		_bank_target = 0.0
+		_pulse_target = 0.0
+		_settle_target = 0.0
+		apply_visual()
 
 func reset_look() -> void:
 	aiming = false
@@ -60,6 +67,13 @@ func reset_look() -> void:
 	rotation.y = 0.0
 	pitch_pivot.rotation.x = 0.0
 	clear_comfort()
+
+func aim_origin() -> Vector3:
+	return camera.global_position
+
+func aim_direction() -> Vector3:
+	# Camera-only bank cannot alter the unrolled gameplay aim axis.
+	return -pitch_pivot.global_transform.basis.z.normalized()
 
 func camera_relative_direction(input: Vector2) -> Vector3:
 	var flat := global_transform.basis * Vector3(input.x, 0.0, input.y)
@@ -99,7 +113,7 @@ func apply_visual() -> void:
 	camera.fov = focus_fov + pulse
 
 func step_comfort(delta: float) -> void:
-	if reduced_motion or aiming:
+	if reduced_motion:
 		clear_comfort()
 		return
 	var dt := clampf(delta, 0.0, 0.1)
