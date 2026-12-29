@@ -123,7 +123,15 @@ func _draw() -> void:
 	var gesture := Visuals.descriptor(router.machine.state)
 	Visuals.draw_icon(self, Vector2(text_x + 9 * scale, top.position.y + 117 * scale), 8 * scale, gesture.shape, gesture.color)
 	draw_string(font, Vector2(text_x + 24 * scale, top.position.y + 124 * scale), "%s  |  %s" % [gesture.label, player.last_move_result], HORIZONTAL_ALIGNMENT_LEFT, width - 24 * scale, maxi(10, roundi(16 * scale)), gesture.color)
-	draw_string(font, Vector2(text_x, top.position.y + 148 * scale), "Redirect %d/%d    Kick %d/1" % [player.air_redirects_remaining, player.max_air_redirects, player.wall_kicks_remaining], HORIZONTAL_ALIGNMENT_LEFT, width, maxi(10, roundi(16 * scale)), GOLD)
+	var pips := Visuals.pip_states(player.air_redirects_remaining, player.max_air_redirects)
+	for i in range(pips.size()):
+		var rect := Rect2(Vector2(text_x + i * 16 * scale, top.position.y + 136 * scale), Vector2(12,12)*scale)
+		draw_rect(rect, GOLD, pips[i], maxf(1.0,scale))
+		if not pips[i]:
+			draw_line(rect.position,rect.end,INK,maxf(1.0,scale),true)
+			draw_line(Vector2(rect.end.x,rect.position.y),Vector2(rect.position.x,rect.end.y),INK,maxf(1.0,scale),true)
+	var pip_width := maxf(12.0, pips.size()*16.0) * scale
+	draw_string(font, Vector2(text_x + pip_width + 5 * scale, top.position.y + 148 * scale), "AIR %d/%d · KICK %d/1" % [player.air_redirects_remaining, player.max_air_redirects, player.wall_kicks_remaining], HORIZONTAL_ALIGNMENT_LEFT, width - pip_width - 180 * scale, maxi(10, roundi(14 * scale)), GOLD)
 	draw_string(font, Vector2(text_x, top.position.y + 174 * scale), "Shots %d | %s" % [router.shot_gate.accepted, router.shot_gate.status], HORIZONTAL_ALIGNMENT_LEFT, width - 176 * scale, maxi(10, roundi(14 * scale)), INK)
 	var button := loadout_rect()
 	draw_rect(button, Color("#33382e"))

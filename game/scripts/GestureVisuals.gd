@@ -42,3 +42,9 @@ static func draw_arrow(canvas: CanvasItem, center: Vector2, direction: Vector2, 
 	canvas.draw_line(base, tip, color, maxf(2.0,radius*.10), true)
 	canvas.draw_line(tip, tip - d * radius*.48 + side, color, maxf(2.0,radius*.10), true)
 	canvas.draw_line(tip, tip - d * radius*.48 - side, color, maxf(2.0,radius*.10), true)
+
+static func pip_states(count: int, maximum: int) -> Array[bool]:
+	var result: Array[bool] = []
+	for i in range(clampi(maximum,0,4)):
+		result.append(i < clampi(count,0,maximum))
+	return result
