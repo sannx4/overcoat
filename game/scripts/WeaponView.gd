@@ -34,6 +34,9 @@ func apply_profile(profile: Resource) -> void:
 	add_child(model)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var prefs := get_node_or_null("../../../../../Preferences")
+	if prefs != null:
+		apply_cosmetics(prefs.kit)
 	equip_remaining = active.equip_seconds
 	recoil_remaining = 0.0
 
@@ -68,8 +71,22 @@ func step_animation(delta: float) -> void:
 	if rig.reduced_motion:
 		recoil = 0.0
 		equip = 0.0
-	position = rest_position() + Vector3(0, -.11 * equip, active.recoil_distance * recoil)
-	rotation = Vector3(-.07 * recoil, 0, -.06 * equip)
+	var hand_sign := -1.0 if rig.preferred_hand == 1 else 1.0
+	position = rest_position() * Vector3(hand_sign,1,1) + Vector3(0, -.11 * equip, active.recoil_distance * recoil)
+	rotation = Vector3(-.07 * recoil, 0, -.06 * equip * hand_sign)
+	if is_instance_valid(model):
+		model.scale.x = hand_sign
 
 func _process(delta: float) -> void:
 	step_animation(delta)
+
+func apply_cosmetics(kit: Dictionary) -> void:
+	if not is_instance_valid(model):
+		return
+	var visual = preload("res://scripts/CosmeticVisual.gd")
+	for mesh: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+		var id := str(mesh.name).to_lower()
+		if "finger" in id or "palm" in id or "thumb" in id or "hand" in id:
+			mesh.material_override = visual.material(Color("#241f1c"),.48) if kit.gloves == "leather" else null
+		if "cuff" in id:
+			mesh.material_override = visual.material(Color("#343d43"),.55) if kit.body == "slate" else null

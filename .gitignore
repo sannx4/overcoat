@@ -1,6 +1,6 @@
 .godot/
 .import/
-node_modules/
+node_modules
 dist/
 *.apk
 *.aab

@@ -28,6 +28,12 @@ func _ready() -> void:
 	_update_cancel_zone()
 
 func _input(event: InputEvent) -> void:
+	var duel := get_node_or_null("../DuelSession")
+	if duel != null and duel.route_ui(event):
+		get_viewport().set_input_as_handled()
+		return
+	if duel != null and not duel.combat_allowed():
+		return
 	if _route_loadout(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -117,6 +123,9 @@ func _process(_delta: float) -> void:
 	machine.advance(Time.get_ticks_msec())
 
 func _on_action(action: Dictionary) -> void:
+	var duel := get_node_or_null("../DuelSession")
+	if duel != null and not duel.combat_allowed():
+		return
 	if action.type == "DASH":
 		player.queue_dash(Vector2(action.dx, action.dy), dead_zone)
 	elif action.type == "AIM_DELTA":
@@ -130,6 +139,9 @@ func _on_action(action: Dictionary) -> void:
 		if not command.is_empty():
 			last_shot = command
 			shot_fired.emit(command)
+			var prefs := get_node_or_null("../Preferences")
+			if prefs != null:
+				prefs.pulse()
 	elif action.type == "CANCEL":
 		shot_gate.disarm()
 		shot_gate.status = "CANCELED"

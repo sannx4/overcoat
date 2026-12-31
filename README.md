@@ -1,3 +1,7 @@
+# Current milestone — Engineering 028 / Art 030
+
+Run **PLAY_OVERCOAT.cmd** on Windows or `godot --path game`. Default scene opens the 60-second inspection and offline duel. See [current milestone and QA](docs/DAYS_022_028_ART_021_030.md) and [safe update](docs/APPLY_UPDATE_028.md). Older documentation below is historical.
+
 <div align="center">
 
 # OVERCOAT

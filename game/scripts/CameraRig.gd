@@ -167,7 +167,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.physical_keycode == KEY_M:
 			set_reduced_motion(not reduced_motion)
 		elif event.physical_keycode == KEY_H:
-			preferred_hand = 1 - preferred_hand
+			var prefs := get_node_or_null("../../Preferences")
+			if prefs != null:
+				prefs.hand = 1 - preferred_hand
+				prefs.commit()
+			else:
+				preferred_hand = 1 - preferred_hand
 		elif event.physical_keycode == KEY_F and not focus_profiles.is_empty():
 			var loadout := get_node_or_null("../../Loadout")
 			if loadout != null:

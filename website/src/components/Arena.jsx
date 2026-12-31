@@ -69,8 +69,8 @@ function buildArena(scene){
   for(const [x,z] of [[3.7,0.3],[3.8,1.2],[-4,-10.6]]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.4,.43,1,12),metal);b.position.set(x,.5,z);scene.add(b);for(const y of [.14,.85]){const ring=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.065,12),stone);ring.position.set(x,y,z);scene.add(ring);}}
   // Faint line of tram tracks with wet highlights.
   for(const x of [-.75,.75])box(x,.014,-14,.055,.025,48,metal);
-  const sun=new THREE.DirectionalLight(0xc0d6d2,1.7);sun.position.set(-3,12,-8);scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0x929d9c,0x34332c,1.4));
+  const sun=new THREE.DirectionalLight(0xa1b4c8,.65);sun.position.set(-3,12,-8);scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0x687d92,0x241f18,.75));
   const distant=new THREE.PointLight(0xd9bf92,20,18);distant.position.set(0,3,-25);scene.add(distant);
   // Original training boards use the same dimensions as the browser ray fixtures.
   const board=mat({color:0x26332d,roughness:.65,metalness:.35});
@@ -83,8 +83,8 @@ export default function Arena({yaw,pitch,position,aiming=false,reduced=false,pro
   look.current={yaw,pitch,position,aiming,reduced,profile,impact};
   useEffect(()=>{const el=host.current;let renderer,scene,camera,resources,observer;let disposed=false,raf=0;
     try{
-      renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;el.appendChild(renderer.domElement);
-      scene=new THREE.Scene();scene.background=new THREE.Color(0x37433f);scene.fog=new THREE.FogExp2(0x3b4742,.045);
+      renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;el.appendChild(renderer.domElement);
+      scene=new THREE.Scene();scene.background=new THREE.Color(0x172027);scene.fog=new THREE.FogExp2(0x273239,.052);
       camera=new THREE.PerspectiveCamera(64,1,.05,110);camera.position.set(0,1.65,5.5);camera.rotation.order='YXZ';resources=buildArena(scene);
       const view=new FocusView();let lastTime=performance.now(),previous=null,lastImpact=null,impactUntil=0,lastFrame=null;
       const marker=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),new THREE.MeshBasicMaterial({color:0xf0cd82}));marker.visible=false;scene.add(marker);

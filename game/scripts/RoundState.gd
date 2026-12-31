@@ -46,6 +46,9 @@ func step_clock(delta: float) -> void:
 		status_changed.emit(status)
 
 func apply_impact(impact: Dictionary) -> void:
+	var duel := get_node_or_null("../DuelSession")
+	if duel != null and not duel.combat_allowed():
+		return
 	var id := int(impact.get("id", 0))
 	if id <= last_processed_id:
 		return

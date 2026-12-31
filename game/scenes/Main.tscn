@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1_player"]
 
@@ -11,6 +11,12 @@
 [ext_resource type="Script" path="res://scripts/RoundState.gd" id="7_round"]
 
 [ext_resource type="Script" path="res://scripts/Loadout.gd" id="8_loadout"]
+
+[ext_resource type="Script" path="res://scripts/PlayerPreferences.gd" id="9_prefs"]
+
+[ext_resource type="Script" path="res://scripts/FoundryArt.gd" id="10_art"]
+
+[ext_resource type="Script" path="res://scripts/NoirOverlay.gd" id="11_fx"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.16, 0.19, 0.18, 1)
@@ -210,6 +216,9 @@ script = ExtResource("7_round")
 [node name="Loadout" type="Node" parent="."]
 script = ExtResource("8_loadout")
 
+[node name="Preferences" type="Node" parent="."]
+script = ExtResource("9_prefs")
+
 [node name="Overlay" type="CanvasLayer" parent="."]
 
 [node name="GestureHUD" type="Control" parent="Overlay"]
@@ -221,3 +230,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_hud")
+
+[node name="FoundryArt" type="Node3D" parent="."]
+script = ExtResource("10_art")
+
+[node name="NoirOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("11_fx")

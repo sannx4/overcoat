@@ -1,0 +1,227 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Bootstrap: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Physics: 0 failures, 3 drops, floor y=0.861
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Camera: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Pointer: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS quick swipe
+PASS swipe hold aim release
+PASS cancel while aiming
+PASS secondary finger ignored
+PASS tap and long press are not attacks
+PASS deadzone boundary
+PASS just before hold threshold
+PASS hold threshold and duplicate release
+PASS jitter stays in tolerance
+PASS accumulated drift restarts hold
+PASS cancel tracking
+PASS mouse fallback
+PASS release motion crosses zone
+PASS pointer reused after cancel
+PASS nonmonotonic timestamp cannot accelerate hold
+PASS bottom zone crosses while focused
+PASS bottom zone release crosses directly
+PASS bottom grip remains usable
+Gestures: 18/18 passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Router integration: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Dash: 20/20 checks passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Leap 30 Hz: 0.433 s, 0.488 m peak, 4.559 m travel
+Leap 60 Hz: 0.467 s, 0.523 m peak, 4.619 m travel
+Leap 120 Hz: 0.483 s, 0.541 m peak, 4.648 m travel
+Render cap 30 FPS / fixed 60 Hz: 0.467 s air time
+Render cap 60 FPS / fixed 60 Hz: 0.467 s air time
+Render cap 120 FPS / fixed 60 Hz: 0.467 s air time
+Leap: 24/24 checks passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Redirect: 14/14 checks passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Wall kick: 17/17 checks passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Comfort: 0 failures (80 alternating dashes, settling, reset, reduced motion)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Focus + airborne physics + bottom cancel: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Aim sensitivity + handedness + edge tracking: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Scope presets + FOV interpolation + single camera: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Shot gate + router edge + reset IDs: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Clear: { "id": 1, "kind": "TARGET", "position": (0.0, 1.48, -5.91), "normal": (0.0, 0.0, 1.0), "distance": 11.4099998474121, "collider": "ClearTarget", "region": "TORSO", "profile_id": "long_glass" }
+Blocked: { "id": 2, "kind": "WORLD", "position": (3.0, 1.48, -7.0), "normal": (0.0, 0.0, 1.0), "distance": 12.5, "collider": "CrateB", "region": "", "profile_id": "long_glass" }
+Miss: { "id": 3, "kind": "MISS", "position": (0.0, 103.0, 0.0), "distance": 100.0, "collider": "", "profile_id": "long_glass" }
+Raycast + exclusion + occlusion + routed impact: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Visual dressing: 0 failures; 48 deterministic visual-only instances in 4 batches
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Neutral baseline: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Portrait visual: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Framing visual: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Frame diagnostics: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Trace visual: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Hit regions (front/back/side, coincident overlap, one impact): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Damage resources, deduplication, reset, timeout: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Round HUD (signal updates, duplicate prevention, safe portrait): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Weapon view (one animation, exact recovery, near-plane bounds, aim independence): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Loadout (touch isolation, handling, damage snapshot, persisted reload): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Gesture legibility (distinct grayscale shapes/labels, dark-background contrast): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Movement-guide actual accepted vector and yaw projection: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Vault silhouette elevation, level-bank cap and unchanged aim: 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Redirect pips (full, partial, empty, zero capacity, capped): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Kick trim (group-derived, removal refresh, visual-only geometry): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Hero GLB (59 imported mesh parts, 1 skeleton, grounded, independent regions): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Imported weapon models, hands, collision-free, idle/aim near plane: [36, 34, 34] / 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preferences (validation, mirror, persistence, reset, haptics): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Offline duel (phase gating, preview, spawn, nav, legal hit, cooldown, occlusion, cleanup): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Foundry art (materials, visual-only, collision invariants, fog, water): 0 failures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> overcoat-foundation-web@0.16.0 test
+> node --test tests/*.test.mjs
+
+✔ camera feedback bounded and reduced motion cancels optional effects (4.613685ms)
+✔ scope transitions monotonically and uses a single view state (1.30147ms)
+✔ scope entry starts from current visual FOV without a jump (0.361946ms)
+✔ shot gate enforces edge, cooldown, cancel and monotonic IDs after reset (0.808374ms)
+✔ direction from unrolled aim, clear target, wall occlusion and miss (2.231127ms)
+✔ browser drill movement then aim release respects clear and blocked fixtures (7.073603ms)
+✔ quick swipe (4.378797ms)
+✔ swipe hold aim release (0.39201ms)
+✔ cancel while aiming (0.521042ms)
+✔ secondary finger ignored (0.388935ms)
+✔ tap and long press are not attacks (0.309172ms)
+✔ deadzone boundary (0.722659ms)
+✔ just before hold threshold (1.066622ms)
+✔ hold threshold and duplicate release (0.747486ms)
+✔ jitter stays in tolerance (0.68524ms)
+✔ accumulated drift restarts hold (0.82923ms)
+✔ cancel tracking (0.201801ms)
+✔ mouse fallback (0.103718ms)
+✔ release motion crosses zone (0.118824ms)
+✔ pointer reused after cancel (0.137813ms)
+✔ nonmonotonic timestamp cannot accelerate hold (0.067907ms)
+✔ bottom zone crosses while focused (0.198973ms)
+✔ bottom zone release crosses directly (0.066098ms)
+✔ bottom grip remains usable (0.061673ms)
+✔ custom thresholds apply and aim is a clamped view update (0.242706ms)
+✔ bounded trace and no secondary ownership (3.590544ms)
+✔ handedness does not reverse angular movement and scope has its own sensitivity (0.378653ms)
+✔ threshold, cardinals, finite input and cap (1.618376ms)
+✔ vault bounds at 30, 60 and 120 fixed ticks (1.64953ms)
+✔ two redirects, cooldown, vertical preservation and landing restoration (0.676065ms)
+✔ designated wall reflects once and cannot be farmed midair (0.687273ms)
+✔ ordinary obstacle and real blocked corner (0.652892ms)
+✔ segment travel budget and reset (2.395119ms)
+✔ visual trace rejects invalid samples, removes duplicates and retains endpoints (4.802984ms)
+✔ thin dual stroke has high internal luminance contrast on dark and bright surfaces (0.895619ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 256.928579
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> overcoat-foundation-web@0.16.0 test:components
+> node scripts/component-smoke.mjs
+
+PASS: SSR component-tree render, control labels and milestone
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> overcoat-foundation-web@0.16.0 build
+> vite build
+
+vite v7.1.7 building for production...
+transforming...
+✓ 2623 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.83 kB │ gzip:   0.45 kB
+dist/assets/index-C1KNGxYA.css   37.16 kB │ gzip:   8.49 kB
+dist/assets/motion-BiTl50mj.js  131.67 kB │ gzip:  43.31 kB
+dist/assets/index-tIm04lql.js   298.51 kB │ gzip:  98.27 kB
+dist/assets/three-Xw5p0dRM.js   476.04 kB │ gzip: 119.19 kB
+dist/assets/charts-BenRX_12.js  491.48 kB │ gzip: 166.22 kB
+✓ built in 11.87s

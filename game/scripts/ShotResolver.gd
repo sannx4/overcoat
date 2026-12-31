@@ -20,6 +20,9 @@ func _ready() -> void:
 	Bootstrap.reset_requested.connect(reset)
 
 func enqueue(command: Dictionary) -> void:
+	var duel := get_node_or_null("../DuelSession")
+	if duel != null and not duel.combat_allowed():
+		return
 	if pending.size() >= MAX_PENDING:
 		dropped += 1
 		return
@@ -33,12 +36,18 @@ func _exclusions() -> Array[RID]:
 	return ids
 
 func resolve(command: Dictionary) -> Dictionary:
+	return _resolve(command, TARGET_MASK, _exclusions())
+
+func resolve_rival(command: Dictionary) -> Dictionary:
+	return _resolve(command, 8, [player.get_rid()])
+
+func _resolve(command: Dictionary, target_mask: int, excluded: Array[RID]) -> Dictionary:
 	var origin: Vector3 = command.origin
 	var direction: Vector3 = command.direction
 	if not origin.is_finite() or not direction.is_finite() or direction.length_squared() < 0.000001:
 		return {"id": command.id, "kind": "INVALID", "position": origin, "distance": 0.0, "collider": "", "profile_id": command.get("profile_id", "")}
 	var endpoint := origin + direction.normalized() * max_distance
-	var query := PhysicsRayQueryParameters3D.create(origin, endpoint, WORLD_MASK | TARGET_MASK, _exclusions())
+	var query := PhysicsRayQueryParameters3D.create(origin, endpoint, WORLD_MASK | target_mask, excluded)
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
 	query.hit_from_inside = true
@@ -50,7 +59,7 @@ func resolve(command: Dictionary) -> Dictionary:
 	# the closest hit; world geometry wins a coincident occlusion.
 	var nearest := origin.distance_to(hit.position)
 	var best := hit
-	if _is_region(hit.collider):
+	if _is_region(hit.collider, target_mask):
 		var exclusions := query.exclude
 		for _i in range(32):
 			exclusions.append(hit.rid)
@@ -58,18 +67,18 @@ func resolve(command: Dictionary) -> Dictionary:
 			hit = space.intersect_ray(query)
 			if hit.is_empty() or origin.distance_to(hit.position) > nearest + REGION_TIE:
 				break
-			if not _is_region(hit.collider):
+			if not _is_region(hit.collider, target_mask):
 				best = hit
 				break
 			if _region_precedes(hit.collider, best.collider):
 				best = hit
 	var collider: Object = best.collider
-	var kind := "TARGET" if _is_region(collider) else "WORLD"
+	var kind := "TARGET" if _is_region(collider, target_mask) else "WORLD"
 	var target_name := str(collider.get_parent().name) if kind == "TARGET" and collider.has_meta("hit_region") else str(collider.name)
 	return {"id": command.id, "kind": kind, "position": best.position, "normal": best.normal, "distance": origin.distance_to(best.position), "collider": target_name, "region": str(collider.get_meta("hit_region", "TORSO")) if kind == "TARGET" else "", "profile_id": command.get("profile_id", "")}
 
-func _is_region(collider: Object) -> bool:
-	return collider is CollisionObject3D and collider.is_in_group("practice_target") and (collider.collision_layer & TARGET_MASK) != 0
+func _is_region(collider: Object, mask: int) -> bool:
+	return collider is CollisionObject3D and collider.is_in_group("practice_target") and (collider.collision_layer & mask) != 0
 
 func _region_precedes(a: Node, b: Node) -> bool:
 	var pa := int(a.get_meta("hit_priority", 0))
@@ -80,6 +89,9 @@ func _physics_process(delta: float) -> void:
 	var batch := pending.duplicate()
 	pending.clear()
 	for command in batch:
+		var duel := get_node_or_null("../DuelSession")
+		if duel != null and not duel.combat_allowed():
+			break
 		last_result = resolve(command)
 		if show_markers and last_result.kind in ["WORLD", "TARGET"]:
 			_marker(last_result)

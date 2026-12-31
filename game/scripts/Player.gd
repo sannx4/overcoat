@@ -57,6 +57,9 @@ func _ready() -> void:
 
 func queue_dash(screen_delta: Vector2, input_dead_zone: float = -1.0) -> bool:
 	# Capture yaw at input time. The single-slot queue prevents same-tick spam.
+	var duel := get_node_or_null("../DuelSession")
+	if duel != null and not duel.combat_allowed():
+		return false
 	var threshold := dash_dead_zone if input_dead_zone < 0.0 else input_dead_zone
 	var target := Solver.solve(screen_delta, camera_rig.global_transform.basis, threshold, max_swipe_pixels, min_dash_speed, max_dash_speed)
 	if target.is_zero_approx():
